@@ -1,0 +1,1045 @@
+:root {
+  --body-bg-rgb: 249, 250, 252;
+  --primary-rgb: 92, 103, 247;
+  --primary-tint1-rgb: 227, 84, 212;
+  --primary-tint2-rgb: 255, 93, 159;
+  --primary-tint3-rgb: 255, 142, 111;
+  --secondary-rgb: 158, 92, 247;
+  --warning-rgb: 255, 198, 88;
+  --info-rgb: 14, 165, 232;
+  --success-rgb: 33, 206, 158;
+  --danger-rgb: 251, 66, 66;
+  --light-rgb: 249, 249, 250;
+  --dark-rgb: 10, 10, 10;
+  --orange-rgb: 254, 124, 88;
+  --pink-rgb: 254, 84, 155;
+  --teal-rgb: 0, 216, 216;
+  --purple-rgb: 123, 118, 254;
+  --green-rgb: 1, 239, 140;
+  --default-body-bg-color: rgb(var(--body-bg-rgb));
+  --primary-color: rgb(var(--primary-rgb));
+  --primary-tint1-color: rgb(var(--primary-tint1-rgb));
+  --primary-tint2-color: rgb(var(--primary-tint2-rgb));
+  --primary-tint3-color: rgb(var(--primary-tint3-rgb));
+  --primary-border: rgb(var(--primary-rgb));
+  --primary01: rgba(var(--primary-rgb), 0.1);
+  --primary02: rgba(var(--primary-rgb), 0.2);
+  --primary03: rgba(var(--primary-rgb), 0.3);
+  --primary04: rgba(var(--primary-rgb), 0.4);
+  --primary05: rgba(var(--primary-rgb), 0.5);
+  --primary06: rgba(var(--primary-rgb), 0.6);
+  --primary07: rgba(var(--primary-rgb), 0.7);
+  --primary08: rgba(var(--primary-rgb), 0.8);
+  --primary09: rgba(var(--primary-rgb), 0.9);
+  --primary005: rgba(var(--primary-rgb), 0.05);
+  --default-font-family: "Poppins", sans-serif;
+  --default-font-weight: 400;
+  --default-text-color: #212b37;
+  --default-border: #ecf3fb;
+  --default-background: #f9fafb;
+  --menu-bg: #fff;
+  --menu-prime-color: #61748f;
+  --menu-border-color: #e2e6f1;
+  --header-bg: #fff;
+  --header-prime-color: #61748f;
+  --header-border-color: #e2e6f1;
+  --custom-white: #fff;
+  --custom-black: #000;
+  --bootstrap-card-border: #ecf3fb;
+  --list-hover-focus-bg: #f5f6f7;
+  --text-muted: #6e829f;
+  --input-border: #dee7f1;
+  --form-control-bg: #ffffff;
+  --bs-link-color-rgb: var(--default-text-color);
+  /* Gray set */
+  --gray-1: #f9fafb;
+  --gray-2: #f2f4f5;
+  --gray-3: #e6eaeb;
+  --gray-4: #dbdfe1;
+  --gray-5: #949eb7;
+  --gray-6: #7987a1;
+  --gray-7: #4d5875;
+  --gray-8: #383853;
+  --gray-9: #323251;
+  /* White set */
+  --white-1: rgba(255, 255, 255, 0.1);
+  --white-2: rgba(255, 255, 255, 0.2);
+  --white-3: rgba(255, 255, 255, 0.3);
+  --white-4: rgba(255, 255, 255, 0.4);
+  --white-5: rgba(255, 255, 255, 0.5);
+  --white-6: rgba(255, 255, 255, 0.6);
+  --white-7: rgba(255, 255, 255, 0.7);
+  --white-8: rgba(255, 255, 255, 0.8);
+  --white-9: rgba(255, 255, 255, 0.9);
+  /* Black set */
+  --black-1: rgba(0, 0, 0, 0.1);
+  --black-2: rgba(0, 0, 0, 0.2);
+  --black-3: rgba(0, 0, 0, 0.3);
+  --black-4: rgba(0, 0, 0, 0.4);
+  --black-5: rgba(0, 0, 0, 0.5);
+  --black-6: rgba(0, 0, 0, 0.6);
+  --black-7: rgba(0, 0, 0, 0.7);
+  --black-8: rgba(0, 0, 0, 0.8);
+  --black-9: rgba(0, 0, 0, 0.9);
+}
+.flatpickr-calendar {
+    background: transparent;
+    opacity: 0;
+    display: none;
+    text-align: center;
+    visibility: hidden;
+    padding: 0;
+    -webkit-animation: none;
+    animation: none;
+    direction: ltr;
+    border: 0;
+    font-size: 14px;
+    line-height: 24px;
+    border-radius: 5px;
+    position: absolute;
+    width: 307.875px;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -ms-touch-action: manipulation;
+    touch-action: manipulation;
+    background: #fff;
+    -webkit-box-shadow: 1px 0 0 #e6e6e6,-1px 0 0 #e6e6e6,0 1px 0 #e6e6e6,0 -1px 0 #e6e6e6,0 3px 13px rgba(0,0,0,0.08);
+    box-shadow: 1px 0 0 #e6e6e6,-1px 0 0 #e6e6e6,0 1px 0 #e6e6e6,0 -1px 0 #e6e6e6,0 3px 13px rgba(0,0,0,0.08)
+}
+
+.flatpickr-calendar.open {
+    opacity: 1;
+    max-height: 640px;
+    visibility: visible
+}
+
+.flatpickr-calendar.open {
+    display: inline-block;
+    z-index: 99999
+}
+
+.flatpickr-calendar.animate.open {
+    -webkit-animation: fpFadeInDown 300ms cubic-bezier(.23,1,.32,1);
+    animation: fpFadeInDown 300ms cubic-bezier(.23,1,.32,1)
+}
+
+.flatpickr-calendar:before,.flatpickr-calendar:after {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    border: solid transparent;
+    content: '';
+    height: 0;
+    width: 0;
+    left: 22px
+}
+
+.flatpickr-calendar:before {
+    border-width: 5px;
+    margin: 0 -5px
+}
+
+.flatpickr-calendar:after {
+    border-width: 4px;
+    margin: 0 -4px
+}
+
+.flatpickr-calendar.arrowTop:before,.flatpickr-calendar.arrowTop:after {
+    bottom: 100%
+}
+
+.flatpickr-calendar.arrowTop:before {
+    border-bottom-color: #e6e6e6
+}
+
+.flatpickr-calendar.arrowTop:after {
+    border-bottom-color: #fff
+}
+
+.flatpickr-calendar:focus {
+    outline: 0
+}
+
+.flatpickr-months {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex
+}
+
+.flatpickr-months .flatpickr-month {
+    background: transparent;
+    color: rgba(0,0,0,0.9);
+    fill: rgba(0,0,0,0.9);
+    height: 34px;
+    line-height: 1;
+    text-align: center;
+    position: relative;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    overflow: hidden;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    -ms-flex: 1;
+    flex: 1
+}
+
+.flatpickr-months .flatpickr-prev-month,.flatpickr-months .flatpickr-next-month {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    text-decoration: none;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    height: 34px;
+    padding: 10px;
+    z-index: 3;
+    color: rgba(0,0,0,0.9);
+    fill: rgba(0,0,0,0.9)
+}
+
+.flatpickr-months .flatpickr-prev-month.flatpickr-prev-month {
+    /*
+      /*rtl:begin:ignore*/
+    left: 0/*
+      /*rtl:end:ignore*/
+}
+
+/*
+      /*rtl:begin:ignore*/
+/*
+      /*rtl:end:ignore*/
+.flatpickr-months .flatpickr-next-month.flatpickr-next-month {
+    /*
+      /*rtl:begin:ignore*/
+    right: 0/*
+      /*rtl:end:ignore*/
+}
+
+/*
+      /*rtl:begin:ignore*/
+/*
+      /*rtl:end:ignore*/
+.flatpickr-months .flatpickr-prev-month:hover,.flatpickr-months .flatpickr-next-month:hover {
+    color: #959ea9
+}
+
+.flatpickr-months .flatpickr-prev-month:hover svg,.flatpickr-months .flatpickr-next-month:hover svg {
+    fill: #f64747
+}
+
+.flatpickr-months .flatpickr-prev-month svg,.flatpickr-months .flatpickr-next-month svg {
+    width: 14px;
+    height: 14px
+}
+
+.flatpickr-months .flatpickr-prev-month svg path,.flatpickr-months .flatpickr-next-month svg path {
+    -webkit-transition: fill .1s;
+    transition: fill .1s;
+    fill: inherit
+}
+
+.numInputWrapper {
+    position: relative;
+    height: auto
+}
+
+.numInputWrapper input,.numInputWrapper span {
+    display: inline-block
+}
+
+.numInputWrapper input {
+    width: 100%
+}
+
+.numInputWrapper input::-ms-clear {
+    display: none
+}
+
+.numInputWrapper input::-webkit-outer-spin-button,.numInputWrapper input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none
+}
+
+.numInputWrapper span {
+    position: absolute;
+    right: 0;
+    width: 14px;
+    padding: 0 4px 0 2px;
+    height: 50%;
+    line-height: 50%;
+    opacity: 0;
+    cursor: pointer;
+    border: 1px solid rgba(57,57,57,0.15);
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box
+}
+
+.numInputWrapper span:hover {
+    background: rgba(0,0,0,0.1)
+}
+
+.numInputWrapper span:active {
+    background: rgba(0,0,0,0.2)
+}
+
+.numInputWrapper span:after {
+    display: block;
+    content: "";
+    position: absolute
+}
+
+.numInputWrapper span.arrowUp {
+    top: 0;
+    border-bottom: 0
+}
+
+.numInputWrapper span.arrowUp:after {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 4px solid rgba(57,57,57,0.6);
+    top: 26%
+}
+
+.numInputWrapper span.arrowDown {
+    top: 50%
+}
+
+.numInputWrapper span.arrowDown:after {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid rgba(57,57,57,0.6);
+    top: 40%
+}
+
+.numInputWrapper:hover {
+    background: rgba(0,0,0,0.05)
+}
+
+.numInputWrapper:hover span {
+    opacity: 1
+}
+
+.flatpickr-current-month {
+    font-size: 135%;
+    line-height: inherit;
+    font-weight: 300;
+    color: inherit;
+    position: absolute;
+    width: 75%;
+    left: 12.5%;
+    padding: 7.48px 0 0 0;
+    line-height: 1;
+    height: 34px;
+    display: inline-block;
+    text-align: center;
+    -webkit-transform: translate3d(0,0,0);
+    transform: translate3d(0,0,0)
+}
+
+.flatpickr-current-month .numInputWrapper {
+    width: 6ch;
+    width: 7ch\0;
+    display: inline-block
+}
+
+.flatpickr-current-month .numInputWrapper span.arrowUp:after {
+    border-bottom-color: rgba(0,0,0,0.9)
+}
+
+.flatpickr-current-month .numInputWrapper span.arrowDown:after {
+    border-top-color: rgba(0,0,0,0.9)
+}
+
+.flatpickr-current-month input.cur-year {
+    background: transparent;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    color: inherit;
+    cursor: text;
+    padding: 0 0 0 .5ch;
+    margin: 0;
+    display: inline-block;
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: 300;
+    line-height: inherit;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    vertical-align: initial;
+    -webkit-appearance: textfield;
+    -moz-appearance: textfield;
+    appearance: textfield
+}
+
+.flatpickr-current-month input.cur-year:focus {
+    outline: 0
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    appearance: menulist;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-sizing: border-box;
+    color: inherit;
+    cursor: pointer;
+    font-size: inherit;
+    font-family: inherit;
+    font-weight: 300;
+    height: auto;
+    line-height: inherit;
+    margin: -1px 0 0 0;
+    outline: none;
+    padding: 0 0 0 .5ch;
+    position: relative;
+    vertical-align: initial;
+    -webkit-box-sizing: border-box;
+    -webkit-appearance: menulist;
+    -moz-appearance: menulist;
+    width: auto
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months:focus,.flatpickr-current-month .flatpickr-monthDropdown-months:active {
+    outline: none
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+    background: rgba(0,0,0,0.05)
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+    background-color: transparent;
+    outline: none;
+    padding: 0
+}
+
+.flatpickr-weekdays {
+    background: transparent;
+    text-align: center;
+    overflow: hidden;
+    width: 100%;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    -ms-flex-align: center;
+    align-items: center;
+    height: 28px
+}
+
+.flatpickr-weekdays .flatpickr-weekdaycontainer {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    -ms-flex: 1;
+    flex: 1
+}
+
+span.flatpickr-weekday {
+    cursor: default;
+    font-size: 90%;
+    background: transparent;
+    color: rgba(0,0,0,0.54);
+    line-height: 1;
+    margin: 0;
+    text-align: center;
+    display: block;
+    -webkit-box-flex: 1;
+    -webkit-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    font-weight: bolder
+}
+
+.dayContainer {
+    padding: 1px 0 0 0
+}
+
+.flatpickr-days {
+    position: relative;
+    overflow: hidden;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: start;
+    -webkit-align-items: flex-start;
+    -ms-flex-align: start;
+    align-items: flex-start;
+    width: 307.875px
+}
+
+.flatpickr-days:focus {
+    outline: 0
+}
+
+.dayContainer {
+    padding: 0;
+    outline: 0;
+    text-align: left;
+    width: 307.875px;
+    min-width: 307.875px;
+    max-width: 307.875px;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    display: inline-block;
+    display: -ms-flexbox;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -ms-flex-wrap: wrap;
+    -ms-flex-pack: justify;
+    -webkit-justify-content: space-around;
+    justify-content: space-around;
+    -webkit-transform: translate3d(0,0,0);
+    transform: translate3d(0,0,0);
+    opacity: 1
+}
+
+.flatpickr-day {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 150px;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    color: #393939;
+    cursor: pointer;
+    font-weight: 400;
+    width: 14.2857143%;
+    -webkit-flex-basis: 14.2857143%;
+    -ms-flex-preferred-size: 14.2857143%;
+    flex-basis: 14.2857143%;
+    max-width: 39px;
+    height: 39px;
+    line-height: 39px;
+    margin: 0;
+    display: inline-block;
+    position: relative;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    text-align: center
+}
+
+.flatpickr-day.inRange,.flatpickr-day:hover,.flatpickr-day.prevMonthDay:hover,.flatpickr-day.nextMonthDay:hover,.flatpickr-day:focus,.flatpickr-day.prevMonthDay:focus,.flatpickr-day.nextMonthDay:focus {
+    cursor: pointer;
+    outline: 0;
+    background: #e6e6e6;
+    border-color: #e6e6e6
+}
+
+.flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected:focus,.flatpickr-day.startRange:focus,.flatpickr-day.endRange:focus,.flatpickr-day.selected:hover,.flatpickr-day.startRange:hover,.flatpickr-day.endRange:hover {
+    background: #569ff7;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    color: #fff;
+    border-color: #569ff7
+}
+
+.flatpickr-day.selected.startRange,.flatpickr-day.startRange.startRange {
+    border-radius: 50px 0 0 50px
+}
+
+.flatpickr-day.endRange.endRange {
+    border-radius: 0 50px 50px 0
+}
+
+.flatpickr-day.inRange {
+    border-radius: 0;
+    -webkit-box-shadow: -5px 0 0 #e6e6e6,5px 0 0 #e6e6e6;
+    box-shadow: -5px 0 0 #e6e6e6,5px 0 0 #e6e6e6
+}
+
+.flatpickr-day.prevMonthDay,.flatpickr-day.nextMonthDay {
+    color: rgba(57,57,57,0.3);
+    background: transparent;
+    border-color: transparent;
+    cursor: default
+}
+
+.rangeMode .flatpickr-day {
+    margin-top: 1px
+}
+
+.flatpickr-innerContainer {
+    display: block;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    overflow: hidden
+}
+
+.flatpickr-rContainer {
+    display: inline-block;
+    padding: 0;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box
+}
+
+@-webkit-keyframes fpFadeInDown {
+    from {
+        opacity: 0;
+        -webkit-transform: translate3d(0,-20px,0);
+        transform: translate3d(0,-20px,0)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translate3d(0,0,0);
+        transform: translate3d(0,0,0)
+    }
+}
+
+@keyframes fpFadeInDown {
+    from {
+        opacity: 0;
+        -webkit-transform: translate3d(0,-20px,0);
+        transform: translate3d(0,-20px,0)
+    }
+
+    to {
+        opacity: 1;
+        -webkit-transform: translate3d(0,0,0);
+        transform: translate3d(0,0,0)
+    }
+}
+
+
+:root {
+  --body-bg-rgb: 249, 250, 252;
+  --primary-rgb: 92, 103, 247;
+  --primary-tint1-rgb: 227, 84, 212;
+  --primary-tint2-rgb: 255, 93, 159;
+  --primary-tint3-rgb: 255, 142, 111;
+  --secondary-rgb: 158, 92, 247;
+  --warning-rgb: 255, 198, 88;
+  --info-rgb: 14, 165, 232;
+  --success-rgb: 33, 206, 158;
+  --danger-rgb: 251, 66, 66;
+  --light-rgb: 249, 249, 250;
+  --dark-rgb: 10, 10, 10;
+  --orange-rgb: 254, 124, 88;
+  --pink-rgb: 254, 84, 155;
+  --teal-rgb: 0, 216, 216;
+  --purple-rgb: 123, 118, 254;
+  --green-rgb: 1, 239, 140;
+  --default-body-bg-color: rgb(var(--body-bg-rgb));
+  --primary-color: rgb(var(--primary-rgb));
+  --primary-tint1-color: rgb(var(--primary-tint1-rgb));
+  --primary-tint2-color: rgb(var(--primary-tint2-rgb));
+  --primary-tint3-color: rgb(var(--primary-tint3-rgb));
+  --primary-border: rgb(var(--primary-rgb));
+  --primary01: rgba(var(--primary-rgb), 0.1);
+  --primary02: rgba(var(--primary-rgb), 0.2);
+  --primary03: rgba(var(--primary-rgb), 0.3);
+  --primary04: rgba(var(--primary-rgb), 0.4);
+  --primary05: rgba(var(--primary-rgb), 0.5);
+  --primary06: rgba(var(--primary-rgb), 0.6);
+  --primary07: rgba(var(--primary-rgb), 0.7);
+  --primary08: rgba(var(--primary-rgb), 0.8);
+  --primary09: rgba(var(--primary-rgb), 0.9);
+  --primary005: rgba(var(--primary-rgb), 0.05);
+  --default-font-family: "Poppins", sans-serif;
+  --default-font-weight: 400;
+  --default-text-color: #212b37;
+  --default-border: #ecf3fb;
+  --default-background: #f9fafb;
+  --menu-bg: #fff;
+  --menu-prime-color: #61748f;
+  --menu-border-color: #e2e6f1;
+  --header-bg: #fff;
+  --header-prime-color: #61748f;
+  --header-border-color: #e2e6f1;
+  --custom-white: #fff;
+  --custom-black: #000;
+  --bootstrap-card-border: #ecf3fb;
+  --list-hover-focus-bg: #f5f6f7;
+  --text-muted: #6e829f;
+  --input-border: #dee7f1;
+  --form-control-bg: #ffffff;
+  --bs-link-color-rgb: var(--default-text-color);
+  /* Gray set */
+  --gray-1: #f9fafb;
+  --gray-2: #f2f4f5;
+  --gray-3: #e6eaeb;
+  --gray-4: #dbdfe1;
+  --gray-5: #949eb7;
+  --gray-6: #7987a1;
+  --gray-7: #4d5875;
+  --gray-8: #383853;
+  --gray-9: #323251;
+  /* White set */
+  --white-1: rgba(255, 255, 255, 0.1);
+  --white-2: rgba(255, 255, 255, 0.2);
+  --white-3: rgba(255, 255, 255, 0.3);
+  --white-4: rgba(255, 255, 255, 0.4);
+  --white-5: rgba(255, 255, 255, 0.5);
+  --white-6: rgba(255, 255, 255, 0.6);
+  --white-7: rgba(255, 255, 255, 0.7);
+  --white-8: rgba(255, 255, 255, 0.8);
+  --white-9: rgba(255, 255, 255, 0.9);
+  /* Black set */
+  --black-1: rgba(0, 0, 0, 0.1);
+  --black-2: rgba(0, 0, 0, 0.2);
+  --black-3: rgba(0, 0, 0, 0.3);
+  --black-4: rgba(0, 0, 0, 0.4);
+  --black-5: rgba(0, 0, 0, 0.5);
+  --black-6: rgba(0, 0, 0, 0.6);
+  --black-7: rgba(0, 0, 0, 0.7);
+  --black-8: rgba(0, 0, 0, 0.8);
+  --black-9: rgba(0, 0, 0, 0.9);
+}
+
+.form-floating > .form-control:not(:-moz-placeholder-shown) ~ label {
+  color: var(--text-muted);
+}
+.form-floating > .form-control:not(:-moz-placeholder-shown) ~ label::after {
+  background-color: transparent;
+}
+.form-control:hover:not(:disabled):not([readonly])::-webkit-file-upload-button {
+  background-color: var(--default-background);
+}
+
+.form-floating > .form-control:not(:-moz-placeholder-shown) ~ label::after {
+  background-color: var(--custom-white);
+  border-radius: 0.3rem;
+}
+
+@media (max-width: 575.98px) {
+  .flatpickr-calendar.animate.open {
+    width: 300px !important;
+  }
+  .flatpickr-weekdays {
+    width: 85% !important;
+  }
+}
+:focus-visible {
+  outline: none;
+}
+
+
+/* Start:: Offcanvas body padding*/
+@media (min-width: 992px) {
+  body {
+    padding-inline-end: 0 !important;
+    overflow: auto !important;
+  }
+}
+/* end:: Offcanvas body padding*/
+/* start:: kanban*/
+/* end:: kanban*/
+/* Start:: Bootstrap Updated Styles */
+.form-floating > .form-control:not(:-moz-placeholder-shown) ~ label::after {
+  background-color: transparent !important;
+}
+.form-floating > .form-control:not(:-moz-placeholder-shown) ~ label {
+  color: var(--text-muted) !important;
+  font-weight: 400;
+}
+
+@media print {
+  * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  *::before,
+  *::after {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  @page {
+    size: a4;
+  }
+  body {
+    min-width: 992px !important;
+  }
+}
+/* End:: Print */
+.tab-pane:focus-visible {
+  outline: 0 !important;
+}
+/* End:: custom */
+/* Start:: dashboard_styles */
+/* New Styles */
+/* New Styles */
+/* End:: dashboard_styles */
+/* Start:: error */
+/* End:: error */
+/* Start:: header */
+/* Start::app-header */
+/* End::app-header */
+/* Start::main-header-container */
+/* End::main-header-container */
+/* Start::Header-dropdown */
+/* End::Header-dropdown */
+/* Start::header-search */
+/* End::header-search */
+/* Start::header-country-selector */
+/* End::header-country-selector */
+/* Start:header dropdowns scroll */
+/* End:header dropdowns scroll */
+/* Start::header badge pulse */
+/* End::header badge pulse */
+/* Start::Header theme-mode icon style */
+/* End::Header theme-mode icon style */
+/* Start::Header fullscreen responsive */
+/* End::Header fullscreen responsive */
+/* Start::Responsive header dropdowns */
+/* End::Responsive header dropdowns */
+/* Start::toggle */
+/* End::toggle */
+/* Start::header notification dropdown */
+/* End::header notification dropdown */
+/* Start::header cart dropdown */
+/* End::header cart dropdown */
+/* Start:: cart color indicator */
+/* End:: cart color indicator */
+/* End:: header */
+/* Start:: plugins */
+/* Start:Choices JS */
+/* End:Choices JS */
+/* Start:Apex Charts */
+/* End:Apex Charts */
+/* Start:Full Calendar */
+.fc .fc-button-primary:not(:disabled):active,
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: #fff;
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  opacity: 0.9;
+}
+.fc .fc-button-primary:not(:disabled).fc-button-active:focus,
+.fc .fc-button-primary:not(:disabled):active:focus {
+  box-shadow: none !important;
+}
+/* End:Full Calendar */
+/* Start:Pickers */
+.flatpickr-calendar {
+  background-color: var(--custom-white) !important;
+  box-shadow: 0px 0.125rem 0.25rem rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid var(--default-border) !important;
+  font-size: 0.8125rem !important;
+}
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  color: var(--black-9) !important;
+  fill: var(--black-9) !important;
+}
+.rangeMode .flatpickr-day {
+  margin-top: 4px !important;
+}
+.flatpickr-day.selected.startRange, .flatpickr-day.startRange.startRange {
+  border-radius: 50px 0 0 50px !important;
+}
+.flatpickr-day.endRange.endRange {
+  border-radius: 0 50px 50px 0 !important;
+}
+.flatpickr-monthDropdown-months,
+.numInput {
+  color: var(--custom-black) !important;
+}
+.dayContainer {
+  padding: 0.25rem !important;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+  background-color: var(--custom-white) !important;
+  font-size: 0.813rem;
+}
+.flatpickr-months .flatpickr-prev-month svg,
+.flatpickr-months .flatpickr-next-month svg {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  padding: 0.25rem;
+  fill: var(--primary-color);
+}
+.flatpickr-day.inRange {
+  box-shadow: none !important;
+}
+.flatpickr-calendar.open {
+  z-index: 105 !important;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+  border-radius: 0.25rem !important;
+  border: 1px dashed var(--primary03) !important;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months:hover {
+  background: transparent !important;
+}
+.flatpickr-current-month .numInputWrapper span.arrowDown:after {
+  border-top-color: var(--text-muted) !important;
+}
+.flatpickr-current-month .numInputWrapper span.arrowUp:after {
+  border-bottom-color: var(--text-muted) !important;
+}
+.flatpickr-day {
+  color: var(--default-text-color) !important;
+  font-weight: 500 !important;
+}
+.flatpickr-day.nextMonthDay, .flatpickr-day.prevMonthDay {
+  opacity: 0.5 !important;
+}
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:focus,
+.flatpickr-day.startRange:focus,
+.flatpickr-day.endRange:focus,
+.flatpickr-day.selected:hover,
+.flatpickr-day.startRange:hover,
+.flatpickr-day.endRange:hover {
+  background: var(--primary-color) !important;
+  color: #fff !important;
+  border-color: var(--primary-color) !important;
+}
+.flatpickr-day.inRange,
+.flatpickr-day:hover,
+.flatpickr-day.prevMonthDay:hover,
+.flatpickr-day.nextMonthDay:hover,
+.flatpickr-day:focus,
+.flatpickr-day.prevMonthDay:focus,
+.flatpickr-day.nextMonthDay:focus {
+  background: var(--default-background) !important;
+  border-color: var(--default-border) !important;
+}
+.flatpickr-calendar.arrowTop:after,
+.flatpickr-calendar.arrowTop:before {
+  border-bottom-color: var(--default-border) !important;
+}
+.flatpickr-months .flatpickr-prev-month.flatpickr-prev-month {
+  inset-inline-start: 0 !important;
+}
+.flatpickr-months,
+.flatpickr-weekdays {
+  background-color: var(--primary01) !important;
+}
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  inset-block-start: 0 !important;
+  padding-block-start: 0.313rem !important;
+  padding-inline: 0.313rem !important;
+  padding-block-end: 0 !important;
+  color: var(--primary-color) !important;
+  fill: var(--primary-color) !important;
+}
+.flatpickr-weekdays {
+  border-block-end: 1px solid var(--default-border) !important;
+}
+.numInputWrapper span.arrowUp {
+  top: -0.125rem !important;
+}
+.flatpickr-current-month .numInputWrapper {
+  width: 3.5rem !important;
+}
+@media (max-width: 575.98) {
+  .flatpickr-calendar {
+    width: 250px !important;
+  }
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+  margin: -1px 2.25rem 0 0 !important;
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+  padding-block: 0 !important;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 0.5ch !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+}
+.flatpickr-months .flatpickr-prev-month:hover,
+.flatpickr-months .flatpickr-next-month:hover {
+  stroke: var(--primary-color);
+}
+.flatpickr-day {
+  border-radius: 0.3rem !important;
+}
+.numInputWrapper:hover {
+  background: transparent !important;
+}
+.numInputWrapper span {
+  border: 0px !important;
+}
+.flatpickr-current-month .numInputWrapper span.arrowUp:after {
+  border-block-end-color: var(--primary-color) !important;
+}
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg {
+  fill: #fff !important;
+}
+.numInputWrapper span:hover {
+  background: transparent !important;
+}
+.numInputWrapper span.arrowUp:after {
+  border-inline-start: 0.25rem solid transparent !important;
+  border-inline-end: 0.25rem solid transparent !important;
+  border-block-end: 0.25rem solid var(--primary05) !important;
+  inset-block-start: 75% !important;
+}
+.flatpickr-current-month .numInputWrapper span.arrowDown:after {
+  border-block-start-color: var(--primary-color) !important;
+}
+.numInputWrapper span.arrowDown:after {
+  border-inline-start: 0.25rem solid transparent !important;
+  border-inline-end: 0.25rem solid transparent !important;
+  border-block-start: 0.25rem solid var(--primary05) !important;
+  inset-block-start: 15% !important;
+}
+span.flatpickr-weekday {
+  color: var(--primary08) !important;
+  font-weight: 700 !important;
+}
+.flatpickr-months .flatpickr-month {
+  color: var(--primary-color) !important;
+  fill: var(--primary-color) !important;
+}
+.flatpickr-monthDropdown-months,
+.numInput {
+  color: var(--primary-color) !important;
+}
+
+div:where(.swal2-container) input:where(.swal2-input), div:where(.swal2-container) input:where(.swal2-file), div:where(.swal2-container) textarea:where(.swal2-textarea) {
+  border: 1px solid var(--default-border) !important;
+}
+
+.plyr--video .plyr__control:focus-visible,
+.plyr--audio .plyr__control:focus-visible {
+  background: var(--primary-color) !important;
+  color: #fff !important;
+}
+
+.iti__search-input:focus-visible {
+  outline: none;
+}
+
+.card-style-6:has(.form-check-input:checked) {
+  border-color: var(--primary05);
+  background-color: rgba(var(--secondary-rgb), 0.08);
+  border-style: dashed;
+}
+.card-style-6:has(.form-check-input:checked) .card-style-6-avatar .avatar {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+#myTabContent:focus-visible {
+  outline: none;
+}
+#mail-messages:focus-visible {
+  outline: none;
+}

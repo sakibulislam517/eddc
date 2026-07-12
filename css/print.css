@@ -1,0 +1,38 @@
+@media print {
+    @page {
+        size: auto;
+        margin: 0;
+    }
+
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff!important;
+    }
+    .no-print{
+        display: none!important;
+    }
+    .print_area {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff;
+    }
+    .print_container{
+        width: 90%;
+        margin: 0 auto;
+    }
+    
+    .no-break,.no-break * {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+    .hd_title {
+        margin: 0;
+        font-size: 16px;
+        line-height: 20px;
+    }
+    a{
+        text-decoration: none!important;
+    }
+    
+}
