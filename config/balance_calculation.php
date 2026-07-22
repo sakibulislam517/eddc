@@ -83,7 +83,7 @@ trait balance_calculation {
 	        $balance_qty += $v['debit_qty'] - $v['credit_qty'];
 
 	        // Adjust balance_amount and calculate weighted rate for supplier, increase, etc.
-	        if ($t == 'purchase') {
+	        if ($t == 'lc') {
 	            if ($balance_amount > 0) {
 	                $balance_amount += $v['amount'];
 	                $rate = ($balance_amount != 0 && $balance_qty != 0) ? ($balance_amount / $balance_qty) : 0;

@@ -48,11 +48,13 @@ if ($action == 'product_list') {
 
 
         $row[] = $sl++;
-        $row[] = $value['name_bn'];
+        $row[] = $value['name'];
+        $row[] = $value['unit'];
         $row[] = $db->getonecol('name','category','id',$value['category_id']);
         $row[] = $value['price'];
         $row[] = $value['purchase_price'];
         
+
         // Action buttons
         $action_btn = '';
         if(in_array('edit_product_list',$permission)){

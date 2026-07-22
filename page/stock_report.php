@@ -1,7 +1,6 @@
 <?php
 $from = $db->getm('from') ? $db->getm('from') : $db->cdate('Y-m-01');
 $to   = $db->getm('to')   ? $db->getm('to')   : $db->cdate();
-$type   = $db->getm('type')   ? $db->getm('type')   : 'qty';
 
 $stock_list = $db->get_stock_date(0, $from, $to);
 ?>
@@ -19,10 +18,6 @@ $stock_list = $db->get_stock_date(0, $from, $to);
               ]);
               echo $db->input([
                 'name'=>'to','col'=>2,'title'=>'To','class'=>'datepicker','value'=>$to
-              ]);
-              echo $db->input([
-                'name'=>'type','attr'=>'','col'=>2,'title'=>'Type',
-                'type'=>'select','select_ar'=>['qty'=>'Only Qty','value'=>'Stock Value'],'value'=>$db->getm('type'),'select_value_type'=>'key_value'
               ]);
               
              ?>
@@ -45,23 +40,14 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                         <tr>
                             <th>SL</th>
                             <th>Name</th>
-                            <th>Publisher</th>
-                            <?php if($type == 'value'){?>
                             <th>Opening</th>
                             <th>Purchase</th>
                             <th>Sales</th>
                             <th>In</th>
                             <th>Out</th>
-                            <?php }?>
                             <th>C.Stock</th>
-                            <?php if($type == 'value'){?>
                             <th>Rate</th>
                             <th>Amount</th>
-                           
-                            
-                            <th>Sales Rate</th>
-                            <th>Sales Value</th>
-                             <?php }?>
                         </tr>
                     </thead>
                 
@@ -74,14 +60,6 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                     $tot_out = 0;
                     $tot_stock = 0;
                     $tot_amount = $samount = 0;
-                    
-                    $pubs_ar = [];
-                    foreach($db->getdata('select product_id,group_concat(publisher_id) as p from book_relations where publisher_id > 0 group by product_id') as $v){
-                        $pubs_ar[$v['product_id']] = $v['p'];
-                    }
-                    // print_r($pubs_ar);
-
-                    $pub_ar = $db->key_name('publisher');
 
                     $sl = 1;
                     foreach ($stock_list as $index => $stock) {
@@ -93,11 +71,8 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                         $out_qty  = $stock['out_qty'] ?? 0;
                         $close    = $stock['close'] ?? 0;
                         $amount = $rate = 0;
-                        if($type == 'value'){
-                           $rate  = $db->get_product_weighted_rate('query', $index, $to, '')['rate'] ?? 0;
-                           $amount = $close * $rate; 
-                        }
-
+                        $rate  = $db->get_product_weighted_rate('query', $index, $to, '')['rate'] ?? 0;
+                        $amount = $close * $rate; 
                         // 🔹 TOTAL ADD
                         $tot_opening += $opening;
                         $tot_purchase += $purchase;
@@ -106,37 +81,21 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                         $tot_out += $out_qty;
                         $tot_stock += $close;
                         $tot_amount += $amount;
-                        $samount += $close*$pro['discount_price'];
                         $pro = $db->getAll('product',' and id ='.$index);
-                        $publisher = '';
-                        $publisher_ar = isset($pubs_ar[$index])?$pubs_ar[$index]:'';
-                        if(!empty($publisher_ar)){
-                            foreach(explode(',',$publisher_ar) as $p){
-                                $publisher .= isset($pub_ar[$p])?$pub_ar[$p].',':'';
-                            }
-                            $publisher = trim($publisher,',');
-                        }
                         
                     ?>
                     <tr>
                         <td class="text-center"><?php echo $sl++; ?></td>
-                        <td class="text-left"><?php echo $pro['name_bn']; ?></td>
-                        <td class="text-left"><?php echo $publisher; ?></td>
-                        <?php if($type == 'value'){?>
+                        <td class="text-left"><?php echo $pro['name']; ?></td>
                         <td class="text-right"><?php echo $db->nf($opening); ?></td>
                         <td class="text-right"><?php echo $db->nf($purchase); ?></td>
                         <td class="text-right"><?php echo $db->nf($sales); ?></td>
                         <td class="text-right"><?php echo $db->nf($in_qty); ?></td>
                         <td class="text-right"><?php echo $db->nf($out_qty); ?></td>
-                        <?php }?>
                         <td class="text-right"><?php echo $db->nf($close); ?></td>
-                        <?php if($type == 'value'){?>
                         <td class="text-right"><?php echo $db->nf($rate); ?></td>
                         <td class="text-right"><?php echo $db->nf($amount); ?></td>
                         
-                        <td class="text-right"><?php echo $db->nf($pro['discount_price']); ?></td>
-                        <td class="text-right"><?php echo $db->nf($close*$pro['discount_price']); ?></td>
-                        <?php }?>
                     </tr>
                     <?php } ?>
                     </tbody>
@@ -145,21 +104,15 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                         <th></th>
                         <th></th>
                         <th class="text-right">Total:</th>
-                        <?php if($type == 'value'){?>
                         <th class="text-right"><?php echo $db->nf($tot_opening); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_purchase); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_sales); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_in); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_out); ?></th>
-                        <?php }?>
                         <th class="text-right"><?php echo $db->nf($tot_stock); ?></th>
-                        <?php if($type == 'value'){?>
                         <th></th>
                         
                         <th class="text-right"><?php echo $db->nf($tot_amount); ?></th>
-                        <th></th>
-                        <th class="text-right"><?php echo $db->nf($samount); ?></th>
-                        <?php }?>
                     </tr>
                     </tfoot>
 

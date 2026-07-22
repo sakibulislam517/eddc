@@ -229,11 +229,14 @@ if (isset($_GET['create_product'])) {
         ]);
   
         echo $db->input([
-            'name'=>'purchase_price','col'=>'6','title'=>'Purchase Price','value'=>@$ar['purchase_price']
+            'name'=>'unit','col'=>'4','title'=>'Unit','value'=>@$ar['unit']
+        ]);
+        echo $db->input([
+            'name'=>'purchase_price','col'=>'4','title'=>'Purchase Price','value'=>@$ar['purchase_price']
         ]);
 
         echo $db->input([
-            'name'=>'price','col'=>'6','title'=>'Sales Price','value'=>@$ar['price']
+            'name'=>'price','col'=>'4','title'=>'Sales Price','value'=>@$ar['price']
         ]);
  
  
@@ -900,17 +903,8 @@ if (isset($_GET['view_invoice'])) {
 echo $db->start_modal('','950px','');
 $sql = "select * from invoice where id =".$_GET['view_invoice'];
 foreach ($db->getdata($sql) as $key => $v) {
-    $ledger = $db->getAll('ledger_name',' and id ='.$v['ledger_name_id']);
-    $title = '';
-    if($v['type'] == 'sales'){
-        $title = 'Sales Invoice';
-    }elseif($v['type'] == 'sales-return'){
-        $title = 'Sales Return Invoice';
-    }elseif($v['type'] == 'purchase'){
-        $title = 'Purchase Invoice';
-    }elseif($v['type'] == 'purchase-return'){
-        $title = 'Purchase Return Invoice';
-    }
+    $title = 'LC';
+
 ?>
 
 <div class="print_area" style="position:relative;margin: 0;">
@@ -958,22 +952,17 @@ foreach ($db->getdata($sql) as $key => $v) {
                     
                     <div class="cus_div_tab">
                       <div class="div_tr">
-                        <div style="width: 70px; padding: 0 5px; text-align: left;font-weight: bold;">Name</div>
+                        <div style="width: 70px; padding: 0 5px; text-align: left;font-weight: bold;">ID</div>
                         <div style="width: 5px; padding: 0 5px;">:</div>
-                        <div style="padding: 0 5px; text-align: left;"><?=$v['name']?></div>
-                      </div>
-                      
-                      <div class="div_tr">
-                        <div style="width: 70px; padding: 0 5px; text-align: left;font-weight: bold;">Number</div>
-                        <div style="width: 5px; padding: 0 5px;">:</div>
-                        <div style="padding: 0 5px; text-align: left;"><?=$v['number']?></div>
+                        <div style="padding: 0 5px; text-align: left;"><?=$v['voucher_num']?></div>
                       </div>
                       <div class="div_tr">
-                        <div style="width: 70px; padding: 0 5px; text-align: left;font-weight: bold;">Address</div>
+                        <div style="width: 70px; padding: 0 5px; text-align: left;font-weight: bold;">LC Num</div>
                         <div style="width: 5px; padding: 0 5px;">:</div>
-                        <div style="padding: 0 5px; text-align: left;"><?=!empty($v['delivery_address'])?$v['delivery_address']:$ledger['address']?></div>
+                        <div style="padding: 0 5px; text-align: left;"><?=$v['bill_num']?></div>
                       </div>
                       
+                               
                       
                     </div>
                     <div class="cus_div_tab">
@@ -988,117 +977,46 @@ foreach ($db->getdata($sql) as $key => $v) {
                         <div style="width: 5px; padding: 0 5px;">:</div>
                         <div style="padding: 0 5px; text-align: left;"><?=$db->getonecol('name','admin','id',$v['created_by'])?></div>
                       </div>
-                      <?php
-                      $status = '';
-                        if ($v['delivery_status'] != 'cancelled' && $v['delivery_status'] == 'not_sent') {
-                            $status = $db->get_order_status($v['status']);
-                        }else{
-                            $status = $db->get_delivery_status($v['delivery_status']);
-                        }
-                        ?>
-                      <div class="div_tr">
-                        <div style="width: 70px; padding: 0 5px; text-align: left;font-weight: bold;">Status</div>
-                        <div style="width: 5px; padding: 0 5px;">:</div>
-                        <div style="padding: 0 5px; text-align: left;"><?=$status?></div>
-                      </div>
-                      
+        
                       
                     </div>
                 </div>
-                <?php 
-                $check_return = $db->getdata('select * from invoice where return_id ='.$v['id']);
-                ?>
+
                 <table class="table table-bordered" style="margin-top:8px;">
                     <tr>
                         <th style="text-align:center!important;width: 60px;">SL</th>
                         <th style="text-align:center!important;">Particulars</th>
                         <th style="text-align:center!important;width: 100px;">Qty</th>
-                        <?php echo !empty($check_return)?'<th style="text-align:center!important;width: 100px;">Return</th>':'';?>
                         <th style="text-align:center!important;width: 100px;">Price</th>
                         <th style="text-align:center!important;width: 120px;">Amount</th>
                     </tr>
                     <?php 
-                    $total = 0;
-                    foreach ($db->getdata('select a.*,b.name_bn from invoice_details a left join product b on b.id = a.product_id where a.invoice_id ='.$v['id']) as $key => $s) {
-                        $rqty = 0;
-                        if (!empty($check_return)) {
-                            $rqty = $db->getdata('select sum(qty) as t from invoice_details where return_id ='.$s['id'])[0]['t'];
-                        }
+                    $total = $total_qty = 0;
+                    foreach ($db->getdata('select a.*,b.name from invoice_details a left join product b on b.id = a.product_id where a.invoice_id ='.$v['id']) as $key => $s) {
+
                         echo '<tr>
                         <td style="text-align:center;">'.($key+1).'</td>
-                        <td style="text-align:left;">'.($s['product_id']>0?$s['name_bn']:$s['des']).'</td>
+                        <td style="text-align:left;">'.$s['name'].'</td>
 
                         <td style="text-align:center;">'.$db->nf($s['qty']).'</td>';
-                        echo $rqty>0?'<td style="text-align:center;">'.$db->nf($rqty).'</td>':'';
 
                         echo '<td style="text-align:right;">'.$db->nf($s['price']).'</td>
                         <td style="text-align:right;">'.$db->nf($s['amount']).'</td>
                     </tr>';
                     $total += $s['amount'];
+                    $total_qty += $s['qty'];
 
                     }
-                    $discount_amount = $v['discount_per']>0?($total*$v['discount_per'])/100:0;
-                    $span = !empty($check_return)?3:2;
+                    $span = 2;
                     ?>
                     <tr>
-                        <td rowspan="8" colspan="2" style="vertical-align: top;">
-                            <table class="table table-bordered" style="margin:0;max-width: 450px;">
-                                <tr>
-                                    <th colspan="5"><?php echo $v['type']=='sales'||$v['type']=='purchae-return'?'Collection':'Payment';?> & Adjustment History</th>
-                                </tr>
-                                <?php 
-                                $paid_amount = 0;
-                                foreach ($db->getdata('select * from ledgers where invoice_id ='.$v['id'].' and type in("payment","collection")') as $key => $p) {
-                                    $paid_amount += $p['debit']+$p['credit'];
-                                    ?>
-                                <tr>
-                                    <td style="white-space:nowrap;width: 50px;"><?php echo $db->setdate($p['date']);?></td>
-                                    <td style="text-align: left;">
-                                        <?php 
-                                        $method_ar = $db->getAll('method',' and id ='.$p['method_id']);
-                                        if ($method_ar['parent_id'] > 0) {
-                                            $method_title = $db->getonecol('name','method','id',$method_ar['parent_id']).' ('.$method_ar['name'].')';
-                                        }else{
-                                            $method_title = $method_ar['name'];
-                                        }
-                                        echo $method_title;
-                                        ?>
-                                    </td>
-                                    <td style="text-align: right;"><?php echo $db->nf($p['debit']+$p['credit']);?></td>
-                                </tr>
-                                <?php }?>
-                            </table>
-                        </td>
-                        <th colspan="<?php echo $span;?>" style="text-align:right;">Sub-Total</th>
+                        <th colspan="2" style="text-align:right;">Sub-Total</th>
+                        <th style="text-align:right;"><?php echo $db->nf($total_qty);?></th>
+                        <th style="text-align:right;"></th>
                         <th style="text-align:right;"><?php echo $db->nf($total);?></th>
                     </tr>
-                    <?php if($v['discount_per'] > 0){?>
-                    <tr>
-                        <td colspan="<?php echo $span;?>" style="text-align:right;">Discount (<?php echo $v['discount_per'];?>%)</td>
-                        <td style="text-align:right;"><?php echo $db->nf($discount_amount);?></td>
-                    </tr>
-                    <?php }?>
-                    <?php if($v['charge'] > 0){?>
-                    <tr>
-                        <td colspan="<?php echo $span;?>" style="text-align:right;">Shipping Charge</td>
-                        <td style="text-align:right;"><?php echo $db->nf($v['charge']);?></td>
-                    </tr>
-                    <?php }?>
-                    <?php if($v['less_amount'] > 0){?>
-                    <tr>
-                        <td colspan="<?php echo $span;?>" style="text-align:right;">Less Amount</td>
-                        <td style="text-align:right;"><?php echo $db->nf($v['less_amount']);?></td>
-                    </tr>
-                    <?php }?>
-                    <tr>
-                        <th colspan="<?php echo $span;?>" style="text-align:right;border-top: 2px solid green;">Grand Total</th>
-                        <th style="text-align:right;border-top: 2px solid green;"><?php echo $db->nf($v['total_amount']);?></th>
-                    </tr>
-                    <tr>
-                        <th colspan="<?php echo $span;?>" style="text-align:right;">Due</th>
-                        <th style="text-align:right;"><?php echo $db->show_zero($db->nf($v['total_amount']-$paid_amount));?></th>
-                    </tr>
-
+                  
+      
 
                     <?php if(!empty($v['remarks'])){?>
                     <tr>
@@ -1106,7 +1024,6 @@ foreach ($db->getdata($sql) as $key => $v) {
                     </tr>
                     <?php }?>
                 </table>
-                <p style="margin:0"><b>Amount in Words:</b> <?php echo $db->convert($v['total_amount']);?> Taka Only.</p>
             </div>
             
         </div>
@@ -1117,44 +1034,6 @@ foreach ($db->getdata($sql) as $key => $v) {
 <div class="modal-footer">
     <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Close</button>
     <button type="button" class="btn btn-success btn-sm" onclick="printPage()">Print</button>
-    <?php if($v['delivery_status'] != 'cancelled' && $v['type'] == 'sales'){?>
-    <button type="button" class="btn btn-success btn-sm" onclick="post_ajax('<?php echo domain;?>control.php?view_curier_invoice=<?php echo $v['id'];?>',{},'#show_data')">Print Courier Invoice</button>
-    <form method="post">
-          <div class="row">
-            <div class="col-md-12">
-              <input type="hidden" class="invoice_ids" name="invoice_ids" value="<?php echo $v['id'];?>">
-              <?php if($v['status'] == 'pending'){?>
-              <button class="btn btn-success btn-sm" type="button" onclick="order_confirm(<?php echo $v['id'];?>)" style="padding: 5px 30px;">Confirm</button>
-              <?php }
-              
-              echo '<a href="'.domain.'return?id='.base64_encode($v['id']).'" class="btn btn-warning btn-sm" target="_blank">Return</a>';
-              
-              ?>
-              
-              <?php if($v['status'] == 'confirmed' && $v['delivery_status'] == 'not_sent'){?>
-              <button class="btn btn-success btn-sm" type="button" onclick="send_to_steadfast(<?php echo $v['id'];?>)" value="steadfast" style="padding: 5px 30px;">Send to SteadFast</button>
-              <?php }?>
-            </div>
-          </div>
-      </form>
-      <script>
-          function order_confirm(id){
-              ar = {approve:1,invoice_ids:id};
-              $.post('<?php echo domain;?>data.php?h=1&t=order_status_update',ar,function(data){
-                window.notyf['success'](capitalizeFirstLetterOfEachWord(data));
-                post_ajax('<?php echo domain;?>control.php?view_invoice='+id,{},'#show_data')
-              })
-          }
-          function send_to_steadfast(id){
-              ar = {send:'steadfast',invoice_ids:id};
-              $.post('<?php echo domain;?>data.php?h=1&t=order_status_update',ar,function(data){
-                json = JSON.parse(data)
-                window.notyf['success'](capitalizeFirstLetterOfEachWord(json.msg));
-                post_ajax('<?php echo domain;?>control.php?view_curier_invoice='+id,{},'#show_data')
-              })
-          }
-      </script>
-      <?php }?>
 </div>
 
 <?php 

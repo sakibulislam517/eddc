@@ -7,7 +7,6 @@ class Functions extends cn
     use operation;
     use html_function;
     use balance_calculation;
-    use FirebaseNotifier;
 	public $lastid;
 	public $rowcount;
 	public $secured;
@@ -296,82 +295,6 @@ public function str_replace_first($from, $to, $content)
     return preg_replace($from, $to, $content, 1);
 }
 
-
-public function read_file($loc)
-{
-    if (!empty($loc) && file_exists($loc) && filesize($loc) > 0) {
-        return file_get_contents($loc);
-    }
-    return false;
-}
-
-
-
-
-public function texttofile($loc='',$val='')
-{
-	if ($loc != '' and $val != '') {
-		$file = fopen($loc, "w") or die("Unable to open file!");
-		$write = fwrite($file, $val);
-		fclose($file);
-		return true;
-	}else{
-		return false;
-	}
-}
-
-public function filetotext($loc='')
-{
-	if ($loc != '') {
-		$file = fopen($loc, "r") or die("Unable to open file!");
-		if(filesize($loc) > 0){
-			$data = fread($file,filesize($loc));
-		fclose($file);
-		return $data;
-	}else{
-		return false;
-	}
-		
-	}else{
-		return false;
-	}
-}
-
-
-
-public function writejson($loc='',$array=array())
-{
-	$lv = strstr($loc, '/',true);
-	if ($loc != '' and file_exists($loc) and $lv == 'idata') {
-		$file = fopen($loc, "w") or die("Unable to open file!");
-
-		if (!empty($array) and is_array($array)) {
-			$en = json_encode($array);
-		}else{
-			if (is_array($array)) {
-				$en = '';
-			}else{
-				$en = $array;
-			}
-			
-		}
-		$write = fwrite($file, $en);
-		fclose($file);
-		return true;
-	}else{
-		return false;
-	}
-}
-
-	
-public function getfile($loc='')
-{
-	$ar = array();
-	$ar = scandir($loc);
-	$ar = array_slice($ar, 2);
-	return $ar;
-	
-}
 
 
 
@@ -1323,8 +1246,8 @@ public function get_courier(){
 }
 public function get_voucher_num($id,$type)
 {
-	$type_ar = ['journal','contra','sales-return','sales','purchase-return','purchase','collection','payment','req'];
-	$replace = ['JV','CV','SRI','SI','PRI','PI','RV','PV','REQ'];
+	$type_ar = ['journal','contra','consumption','sales','purchase-return','purchase','collection','payment','req','lc'];
+	$replace = ['JV','CV','CN','SI','PRI','PI','RV','PV','REQ','LC'];
 	$name = str_replace($type_ar, $replace, $type);
 	return $name.'-'.$this->set_zero($id,2);
 

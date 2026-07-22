@@ -19,6 +19,7 @@ $db->product_adj();
                         <tr>
                             <th>SL</th>
                             <th>Name</th>
+                            <th>Unit</th>
                             <th>Category</th>
                             <th class="no-wrap">Sales Price</th>
                             <th class="no-wrap">Purchase Price</th>
@@ -46,12 +47,13 @@ $(document).ready(function() {
             }
         },
         "columns": [
-            { "data": 0 },
+            { "data": 0, "className": "text-center" },
             { "data": 1 },
-            { "data": 2 },
-            { "data": 3 },
-            { "data": 4 },
-            { "data": 5, "orderable": false, "searchable": false }
+            { "data": 2, "className": "text-center" },
+            { "data": 3, "className": "text-center" },
+            { "data": 4, "className": "text-center" },
+            { "data": 5, "className": "text-center" },
+            { "data": 6, "orderable": false, "searchable": false, "className": "text-center" }
         ],
         "order": [[0, "desc"]],
         "pageLength": 25,

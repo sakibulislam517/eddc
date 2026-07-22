@@ -161,6 +161,7 @@ trait operation {
                 'name' => $_POST['name'],
                 'purchase_price' => $_POST['purchase_price'],
                 'price' => $_POST['price'],
+                'unit' => $_POST['unit'],
             ];
 
             if ($id > 0) {
@@ -585,104 +586,150 @@ trait operation {
  
     }
 
-    public function save_invoice($post=[],$type='',$red=1)
+    public function save_invoice($post=[])
     {
         if(empty($post)){
             $post = $_POST;
-            $type = $this->rpv('invoice_type');
         }
+        $type = 'consumption';
         if (isset($post['save'])) {
-            if ($this->check_token() or $red == 0) {
+            if ($this->check_token()) {
                 $this->unset_ses('token'); 
                 $id = $post['save'];
-                $delivery_date = $post['delivery_date'];
-                $date = $this->cdate('Y-m-d H:i:s');
+                $lc_id = $post['lc_id'];
+                $date = $this->rpv('date').' '.$this->cdate(' H:i:s');
                 $created_by = $this->uid();
-                
-                $paid = $post['paid'];
-                $ledger_name_id = $post['ledger_name_id'];
-                
-                
-                if($ledger_name_id == 'new' or $ledger_name_id == ''){
-                    if(!empty($post['number']) && !empty($post['name'])){
-                        $this->adddata('ledger_name',[
-                            'groups_id'=>$type=='sales'?10:37,
-                            'name'=>$post['name'],
-                            'number'=>$post['number'],
-                            'address'=>$post['delivery_address'],
-                            'area'=>$post['area'],
-                            'type'=>$type=='sales'||$type=='sales-return'?'cus':'sup',
-                            'date'=>$date,
-                            'created_by'=>$this->uid()
-                        ]);
-                        $ledger_name_id = $this->lastid;
-                    }
-                    
-                }
-                
-                $return_id = 0;
-                if($this->rpv('return_id') > 0){
-                    $return_id = $this->rpv('return_id');
-                    foreach ($this->getFull('invoice',' and id ='.$this->rpv('return_id')) as $key => $retv) {
-                        $ledger_name_id = $retv['ledger_name_id'];
-                    }
-                }
-                
-                
-                
-                $cus_ar = $this->getAll('ledger_name',' and id ='.$ledger_name_id);
-                if($type == 'sales-return' or $type == 'purchase-return'){
-                    $post['name'] = $cus_ar['name'];
-                    $post['number'] = $cus_ar['number'];
-                    $post['address'] = $cus_ar['address'];
-                }
+
+
                 
                 $cus_id = (int)@$this->getdata('select max(cus_id) as m from invoice where type = "'.$type.'"')[0]['m']+1;
 
                 $voucher_num = $this->get_voucher_num($cus_id,$type);
 
-                $sub_total = 0;
+                $sub_total = $total_qty = 0;
                 foreach ($post['product_id'] as $key => $v) {
                     $qty = $post['qty'][$key];
                     $price = $post['price'][$key];
                     $sub_total += (float)$qty*(float)$price;
+                    $total_qty += (float)$qty;
                 }
-                $discount_per = $post['discount_per'];
-                $discount_amount = $sub_total>0&&$discount_per>0?($sub_total * $discount_per) / 100:0;
-                $charge = $post['charge'];
-                $less_amount = $post['less_amount'];
 
-                $sub_total       = (float) $sub_total;
-                $discount_amount = (float) $discount_amount;
-                $charge          = (float) $charge;
-                $less_amount     = (float) $less_amount;
-
-                $grand_total = $sub_total - $discount_amount + $charge - $less_amount;
-
-
-                $invoice_ar = $this->rpost(['remarks','courier','method_id','delivery_address','name','number','area']);
-
-
-
-
-                $invoice_ar['ledger_name_id'] = $ledger_name_id;
+                $grand_total = $sub_total;
+                $invoice_ar = [];
                 $invoice_ar['total_amount'] = $grand_total;
-                $invoice_ar['discount_per'] = $discount_per;
-                $invoice_ar['discount_amount'] = $discount_amount;
-                $invoice_ar['charge'] = $charge;
-                $invoice_ar['less_amount'] = $less_amount;
+                $invoice_ar['total_qty'] = $total_qty;
                 $invoice_ar['type'] = $type;
-                $invoice_ar['delivery_date'] = $delivery_date;
+                $invoice_ar['created_by'] = $created_by;
+                $invoice_ar['date'] = $date;
+
+                if ($id > 0) {
+                   $submit = $this->qedit('invoice',$invoice_ar,'id',$id);
+                   $last_id = $id;
+                }else{
+                    $invoice_ar['cus_id'] = $cus_id;
+                    $invoice_ar['voucher_num'] = $voucher_num;
+                    $submit = $this->adddata('invoice',$invoice_ar);
+                    $last_id = $this->lastid;
+                }
+
+
+                if ($last_id > 0 && $submit) {
+                    if ($id > 0) {
+                        $this->delete('delete from invoice_details where invoice_id ='.$id);
+                    }
+
+                    $cost_amount = 0;
+                    foreach ($post['product_id'] as $key => $v) {
+                        $return_id = isset($post['invoice_return_id'][$key])?$post['invoice_return_id'][$key]:0;
+                        $qty = round($post['qty'][$key],2);         
+                        $credit_qty = $qty;
+                        
+                        $price = (float)$post['price'][$key];
+                        $qty = (float)$post['qty'][$key];
+                        $cost_price = (float)$this->getdata('select price from invoice_details where product_id ='.$v.' and lc_id ='.$lc_id)[0]['price'];                            
+                        
+
+                        $cost_amount += $cost_price;
+                        $sub_ar = [
+                            'lc_id'=>$lc_id,
+                            'invoice_id'=>$last_id,
+                            'product_id'=>$v,
+                            'qty'=>$qty,
+                            'credit_qty'=>$credit_qty,
+                            'price'=>round($price,2),
+                            'cost_price'=>round($cost_price,2),
+                            'amount'=>round($price*$qty,2),
+                            'status'=>1,
+                            'type'=>$type,
+                            'date'=>$date,
+                            'updated_date'=>$this->cdate('Y-m-d H:i:s'),
+                            'created_by'=>$this->uid(),
+                        ];
+                        $this->adddata('invoice_details',$sub_ar);
+                    }
+                    $this->qedit('invoice',['cost_amount'=>$cost_amount],'id',$last_id);
+                }
+                $_SESSION['show_modal'] = 'view_invoice='.$last_id;
+                $_SESSION['msg'] = 'Invoice Saved Successfully';
+                $this->redirect(domain.($type=='sales'?'save_sales':'save_purchase'));
                 
-                $invoice_ar['name'] = $post['name'];
-                $invoice_ar['number'] = $post['number'];
-                $invoice_ar['delivery_address'] = $post['delivery_address'];
-                $invoice_ar['return_id'] = $return_id;
+            }
+        }
+        
+        
+    }
+
+    public function save_lc($post=[])
+    {
+        if(empty($post)){
+            $post = $_POST;
+        }
+        if (isset($post['save'])) {
+            $type = 'lc';
+            if ($this->check_token() or 1) {
+                $this->unset_ses('token'); 
+                $id = $post['save'];
+                $date = $this->rpv('date').' '.$this->cdate('H:i:s');
+                $created_by = $this->uid();
+                
 
                 
+                $cus_id = (int)@$this->getdata('select max(cus_id) as m from invoice where type = "'.$type.'"')[0]['m']+1;
+
+                $voucher_num = $this->get_voucher_num($cus_id,$type);
+
+                $sub_total = $total_qty = 0;
+                foreach ($post['product_id'] as $key => $v) {
+                    $qty = $post['qty'][$key];
+                    $price = $post['price'][$key];
+                    $sub_total += (float)$qty*(float)$price;
+                    $total_qty += (float)$qty;
+                }
+
+                 $grand_total   = (float) $sub_total;
+
+                $invoice_ar = $this->rpost(['remarks','bill_num']);
+                $invoice_ar['total_amount'] = $grand_total;
+                $invoice_ar['total_qty'] = $total_qty;
+                $invoice_ar['type'] = $type;
+
+                $investor = [];
+                if(!empty($post['investor_id'])) {
+                    foreach ($post['investor_id'] as $key => $v) {
+                        $investor[] = [
+                            'investor_id'=>$v,
+                            'amount'=>$post['invest_amount'][$key],
+                        ];
+                    }
+                }
+
+                $invoice_ar['investor_details'] = json_encode($investor);
+
+
+
                 if ($id > 0) {
                     foreach ($this->getFull('invoice',' and id ='.$id) as $key => $v) {
-                        $date = $v['date'];
+                        // $date = $v['date'];
                         $created_by = $v['created_by'];
                         $cus_id = $v['cus_id'];
                         $voucher_num = $v['voucher_num'];
@@ -691,11 +738,8 @@ trait operation {
 
                 $invoice_ar['created_by'] = $created_by;
                 $invoice_ar['date'] = $date;
-                $invoice_ar['status'] = !empty($this->rpv('status'))?$this->rpv('status'):'confirmed';
-                $invoice_ar['sales_type'] = $post['sales_type'];
 
                 if ($id > 0) {
-                   $invoice_ar['updated_by'] = $this->uid();
                    $invoice_ar['updated_date'] = $this->cdate('Y-m-d H:i:s');
                    $submit = $this->qedit('invoice',$invoice_ar,'id',$id);
                    $last_id = $id;
@@ -711,446 +755,68 @@ trait operation {
                 if ($last_id > 0 && $submit) {
                     if ($id > 0) {
                         $this->delete('delete from invoice_details where invoice_id ='.$id);
-                        $this->delete('delete from ledgers where invoice_id ='.$id.' and type = "'.$type.'"');
+                        $this->delete('delete from lc_stock where invoice_id ='.$id);
                     }
-                    $debit = $type=='sales'||$type=='purchase-return'?$grand_total:0;
-                    $credit = $type=='purchase'||$type=='sales-return'?$grand_total:0;
-
-                    $lar = [
-                        'voucher_num'=>$voucher_num,
-                        'ledger_name_id'=>$ledger_name_id,
-                        'invoice_id'=>$last_id,
-                        'debit'=>$debit,
-                        'credit'=>$credit,
-                        'type'=>$type,
-                        'date'=>date('Y-m-d',strtotime($date)),
-                        'created_by'=>$this->uid(),
-                        'created_date'=>$date,
-                        'delivery_status'=>'not_sent'
-                    ];
-                    if($this->adddata('ledgers',$lar)){}else{
-                        // $this->dd($lar);
-                    }
-
-                    if($paid > 0){
-                        
-                        $vtype = ($type == 'sales'||$type == 'purchase-return'?'collection':'payment');
-                        $vcus_id = (int)@$this->getdata('select max(cus_id) as m from ledgers where type = "'.$vtype.'" and year(date) = '.$this->cdate('Y'))[0]['m']+1;
-                        $voucher_num = $this->get_voucher_num($this->cdate('Y').$vcus_id,$vtype);
-                        
-                        $check_ar = $this->getAll('ledgers',' and type = "'.$vtype.'" and invoice_id='.$last_id);
-                        if(!empty($check_ar)){
-                            $this->delete('delete from ledgers where type = "'.$vtype.'" and invoice_id ='.$last_id);
-                            $voucher_num = $check_ar['voucher_num'];
-                            $vcus_id = $check_ar['cus_id'];
-                        }
-                        
-                        
-                        
-                        $par = [
-                            'voucher_num'=>$voucher_num,
-                            'cus_id'=>$vcus_id,
-                            'ledger_name_id'=>$ledger_name_id,
-                            'invoice_id'=>$last_id,
-                            'credit'=>$paid,
-                            'type'=>$vtype,
-                            'date'=>date('Y-m-d',strtotime($date)),
-                            'method_id'=>$post['method_id'],
-                            'created_by'=>$this->uid(),
-                            'created_date'=>$date,
-                        ];
-                        if(!empty($check_ar)){
-                            $par['id'] = $check_ar['id'];
-                        }
-                        if($this->adddata('ledgers',$par)){}else{
-                            // $this->dd($par);
-                        }
-                    }
-
-
-
-
-                    $cost_amount = 0;
+                    $total_amount = 0;
                     foreach ($post['product_id'] as $key => $v) {
-                        $return_id = isset($post['invoice_return_id'][$key])?$post['invoice_return_id'][$key]:0;
-                        $qty = round($post['qty'][$key],2);
-                        $debit_qty = $credit_qty = 0;
-                        if ($type == 'purchase' or $type == 'sales-return') {
-                            $debit_qty = $qty;
-                        }elseif ($type == 'sales' or $type == 'purchase-return') {
-                            $credit_qty = $qty;
-                        }
                         $price = (float)$post['price'][$key];
                         $qty = (float)$post['qty'][$key];
-                        $cost_price = 0;
-                        if($type == 'sales'){
-                            $cost_price = (float)$this->get_product_weighted_rate('query',$v,date('Y-m-d',strtotime($date)),'')['rate'];
-                            if($cost_price == 0){
-                                $cost_price = @$this->getdata('select * from invoice_details where price > 0 and product_id ='.$v.' and type = "purchase" order by id desc limit 0,1')[0]['price'];
-                            }
-                            if($cost_price == 0){
-                                $cost_price = $this->getonecol('purchase_price','product','id',$v);
-                            }
-                            if($cost_price == 0){
-                                $cost_price = $price - ($price * 10 / 100);
-                            }
-                            
-                        }
-
-                        $cost_amount += $cost_price;
+                        $amount = $price * $qty;
                         $sub_ar = [
                             'invoice_id'=>$last_id,
                             'product_id'=>$v,
-                            'return_id'=>$return_id,
-                            'des'=>$v>0?'':$post['des'][$key],
-                            'ledger_name_id'=>$ledger_name_id,
                             'qty'=>$qty,
-                            'debit_qty'=>$debit_qty,
-                            'credit_qty'=>$credit_qty,
+                            'debit_qty'=>$qty,
+                            'credit_qty'=>0,
                             'price'=>round($price,2),
-                            'cost_price'=>round($cost_price,2),
-                            'amount'=>round($price*$qty,2),
-                            'status'=>1,
+                            'amount'=>round($amount,2),
                             'type'=>$type,
                             'date'=>$date,
                             'updated_date'=>$this->cdate('Y-m-d H:i:s'),
                             'created_by'=>$this->uid(),
                         ];
                         $this->adddata('invoice_details',$sub_ar);
+                        $total_amount += round($amount, 2);
                     }
-                    $this->qedit('invoice',['cost_amount'=>$cost_amount],'id',$last_id);
-                }
-                
-                if($red == 1){
-                    $_SESSION['show_modal'] = 'view_invoice='.$last_id;
-                    $_SESSION['msg'] = 'Invoice Saved Successfully';
-                    $this->redirect(domain.($type=='sales'?'save_sales':'save_purchase'));
-                }else{
-                    return ['id'=>$last_id,'date'=>date('Y-m-d',strtotime($date))];
-                }
-                
-            }
-        }
-        
-        
-    }
-    
-    
-    public function bulk_import()
-    {
-        if (isset($_FILES['file']['tmp_name']) && $_FILES['file']['tmp_name'] != "") {
-            
-            try {
-                $inputFileType = PhpOffice\PhpSpreadsheet\IOFactory::identify($_FILES['file']['tmp_name']);
-                $reader = PhpOffice\PhpSpreadsheet\IOFactory::createReader($inputFileType);
-                $spreadsheet = $reader->load($_FILES['file']['tmp_name']);
-                $sheetData = $spreadsheet->getActiveSheet()->toArray(null, true, true, true);
-    
-                // ৩. প্রথম রো (Header) বাদ দেওয়ার জন্য array_shift
-                array_shift($sheetData);
-    
-                foreach ($sheetData as $data) {
-                    
-                    // $this->dd($data);
-                    
-                    // Excel Column Mapping: A=Name, B=Number, C=Address, D=Product, E=Price
-                    if(isset($data['A'])){
-                    
-                    $name    = trim($data['A']);
-                    $number  = trim($data['B']);
-                    $number = str_replace([' ','-','+'],'',$number);
-                    $address = trim($data['C']);
-                    $product = trim($data['D']);
-                    $price   = trim($data['E']);
-    
-                    // ফোন নাম্বার ফরম্যাট ঠিক করা
-                    $formatted_number = (strlen($number) == 10) ? '0' . $number : $number;
-                    
-                    // ৪. কাস্টমার চেক করা
-                    $ledger = 'new';
-                    $cus_ar = $this->getAll('ledger_name', ' and number = "' . $formatted_number . '"');
-                    
-                    // getAll রেজাল্ট সাধারণত ইনডেক্স ০ তে থাকে
-                    if (!empty($cus_ar) && isset($cus_ar['id'])) {
-                        $ledger = $cus_ar['id'];
-                    }
-    
-                    // ৫. $post অ্যারে তৈরি করা
-                    $post_ar = [
-                        'save'            => 0,
-                        'ledger_name_id'  => $ledger,
-                        'name'            => $name,
-                        'number'          => $formatted_number,
-                        'delivery_address'         => $address,
-                        'area'            => '',
-                        'delivery_date'   => $this->cdate('Y-m-d'),
-                        'paid'            => 0,
-                        'discount_per'    => 0,
-                        'charge'          => 0,
-                        'less_amount'     => 0,
-                        'method_id'       => 1,
-                        'remarks'         => '',
-                        
-                        'product_id'      => [0],          
-                        'des'             => [$product],   
-                        'qty'             => [1],          
-                        'price'           => [$price],
-                    ];
-                    if($this->aut('select * from invoice where date(date) = "'.$this->cdate().'" and number = "'.$formatted_number.'"')){}else{
-                        $this->save_invoice($post_ar, 'sales', 0);
-                    }
-                    // ৬. ইনভয়েস সেভ করা ($red = 0 যাতে লুপ না থামে)
-                    
-                    
-                    // $this->dd($post_ar);
-                    }
-                }
-    
-                $_SESSION['msg'] = 'Bulk Import Completed Successfully';
-    
-            } catch (\Exception $e) {
-                $_SESSION['msg'] = 'Error: ';
-            }
-        } else {
-            $_SESSION['msg'] = 'Please upload a valid Excel file.';
-        }
-    
-        $this->redirect(domain . 'invoice_list');
-    }
-        
-    
-    
-    public function order_status_update(){
-        if(isset($_POST['print_status'])){
-            $sql = 'update invoice set print_status = '.$_POST['print_status'].',printed_by='.$this->uid().',printed_date="'.$this->cdate('Y-m-d H:i:s').'" where id in('.$this->rpv('invoice_ids').')';
-            if($this->edit($sql)){
-                $msg = 'Updated Successfully';
-            }else{
-                $msg = 'Updated Failed';
-            }
-            $_SESSION['msg'] = $msg;
-            $this->redirect($this->refpg());
-            
-            
-        }
-        
-        if(isset($_POST['approve'])){
-            $sql = 'update invoice set status = "confirmed",approved_by='.$this->uid().',
-            approved_date="'.$this->cdate('Y-m-d H:i:s').'",status_updated_date="'.$this->cdate('Y-m-d H:i:s').'" where id in('.$this->rpv('invoice_ids').') and status = "pending"';
-            if($this->edit($sql)){
-                $this->edit('update ledgers set delivery_status = "confirmed" where invoice_id in('.$this->rpv('invoice_ids').')');
-                $msg = 'Confirmed Successfully';
-            }else{
-                $msg = 'Confirmed Failed';
-            }
-            if($this->rpv('stype') == 'mn'){
-                $_SESSION['msg'] = count(explode(',',$this->rpv('invoice_ids'))).' Order Confirm Successfully';
-                $this->redirect($this->refpg());
-            }else{
-                echo $msg;
-            }
-            
-        }
-        
-        if(isset($_POST['cancell_btn'])){
-            $sql = 'update invoice set 
-            cancel_reason = "'.$this->rpv('remark').'",
-            delivery_status = "cancelled",
-            cancelled_by='.$this->uid().',
-            cancelled_date="'.$this->cdate('Y-m-d H:i:s').'",
-            status_updated_date="'.$this->cdate('Y-m-d H:i:s').'" 
-            where id in('.$_POST['cancell_btn'].')';
-            if($this->edit($sql)){
-                $msg = 'Cancelled Successfully';
-                $this->qedit('invoice_details',['status'=>0],'invoice_id',$_POST['cancell_btn']);
-                $this->qedit('ledgers',['delivery_status'=>'cancelled'],'invoice_id',$_POST['cancell_btn']);
-            }else{
-                $msg = 'Cancelled Failed';
-            }
-            $_SESSION['msg'] = $msg;
-            $this->redirect($this->refpg());
-            
-        }
-        
-        if($this->getm('can_id')){
-            $sql = 'update invoice set 
-            delivery_status = "not_sent",
-            status = "pending",
-            cancel_reason = "",
-            cancelled_by='.$this->uid().',
-            date="'.$this->cdate('Y-m-d H:i:s').'",
-            cancelled_date="'.$this->cdate('Y-m-d H:i:s').'",
-            status_updated_date="'.$this->cdate('Y-m-d H:i:s').'" 
-            where id in('.$this->getm('can_id').')';
-            if($this->edit($sql)){
-                $msg = 'Restored Successfully';
-                $this->qedit('invoice_details',['status'=>0],'invoice_id',$this->getm('can_id'));
-                $this->qedit('ledgers',['delivery_status'=>'cancelled'],'invoice_id',$this->getm('can_id'));
-            }else{
-                $msg = 'Restored Failed';
-            }
-            $_SESSION['msg'] = $msg;
-            $this->redirect($this->refpg());
-            
-        }
-        
-        
-        if(isset($_POST['send'])){
-            
-            if(!empty($this->rpv('invoice_ids'))){
-                $msg = '';
-                foreach(explode(',',$this->rpv('invoice_ids')) as $v){
-                    $ar = $this->getAll('invoice',' and id ='.$v);
-                    // $paid = $this->getdata('select sum(credit) as t from ledgers where invoice_id ='.$v)['t'];
-                    $des = '';
-                    foreach($this->getFull('invoice_details',' and invoice_id ='.$v) as $d){
-                        $des .= !empty($d['des'])?$d['des'].', ':$this->getonecol('name_bn','product','id',$d['product_id']).'-'.$d['qty'].', ';
-                    }
-                    $des = trim($des,', ');
-                    if(mb_strlen($des) > 250){
-                        $des = mb_substr($des, 0, 245) . '...';
-                    }
-                    $address = $ar['delivery_address'];
-                    if(mb_strlen($address) > 250){
-                        $address = mb_substr($address, 0, 245);
-                    }
-                    $paid = $this->getdata('select sum(credit) as t from ledgers where type="collection" and invoice_id ='.$ar['id'])[0]['t'];
-                    $cod_amount = $ar['total_amount']-$paid;
-                    $result = $this->placeOrder([
-                        'invoice'           => $ar['voucher_num'],
-                        'recipient_name'    => $ar['name'],
-                        'recipient_phone'   => $ar['number'],
-                        'recipient_address' => $address,
-                        'cod_amount'        => $cod_amount,
-                        'item_description'  => $des,
-                        'note'              => $ar['remarks'],
-                    ]);
-                    // print_r($result);exit;
-                    
-                    $res = $result;
-                    
-                    if($res['status'] == '200'){
-                        $con = $res['consignment'];
-                        $sql = 'update invoice set 
-                        delivery_status = "'.$con['status'].'",
-                        tracking_code = "'.$con['tracking_code'].'",
-                        consignment_id = "'.$con['consignment_id'].'",
-                        sent_by='.$this->uid().',
-                        status_updated_date="'.$this->cdate('Y-m-d H:i:s').'", 
-                        sent_date="'.$this->cdate('Y-m-d H:i:s').'" 
-                        where id = '.$v.' and status = "confirmed" and delivery_status = "not_sent"';
-                        // echo $sql;
-                        if($this->edit($sql)){
-                            $this->qedit('ledgers',['delivery_status'=>'in_review'],'invoice_id',$v);
-                            $msg = 'Sent Successfully and Your order is '.$this->delivery_status()[$con['status']]['name'];
-                        }else{
-                            $msg = 'Sent Failed';
+
+                    if(!empty($post['investor_id'])) {
+                        foreach ($post['investor_id'] as $key => $i) {
+                            $invest_amount = $post['invest_amount'][$key];
+                            $percentage = ($invest_amount/$total_amount) * 100;
+                            foreach ($post['product_id'] as $key => $v) {
+                                $price = (float)$post['price'][$key];
+                                $qty = (float)$post['qty'][$key];
+                                $dr = ($qty * $percentage) / 100;
+                                $iar = [
+                                    'invoice_id'=>$last_id,
+                                    'product_id'=>$v,
+                                    'investor_id'=>$i,
+                                    'percent'=>round($percentage,5),
+                                    'debit'=>round($dr,4),
+                                    'rate'=>round($price,4),
+                                    'amount'=>round($dr*$price,4),
+                                    'date'=>$date,
+                                    'created_by'=>$this->uid(),
+                                    'type'=>'lc',
+                                ];
+                                $this->adddata('lc_stock',$iar);
+                            }
                         }
-                        
                     }
+
+
+
                 }
+                $_SESSION['msg'] = 'LC Saved Successfully';
+                $this->redirect(domain.'lc_list');
                 
-                if($this->rpv('stype') == 'mn'){
-                    $_SESSION['msg'] = count(explode(',',$this->rpv('invoice_ids'))).' Order Sent to SteadFast Successfully';
-                    $this->redirect($this->refpg());
-                }else{
-                    echo json_encode(['status'=>true,'id'=>$this->rpv('invoice_ids'),'msg'=>$msg]);
-                }
             }
-            
-            
         }
-        
-        
-        
-        
-        
-        
-        
-        if(isset($_POST['bulk_send'])){
-            
-            if(!empty($this->rpv('invoice_ids'))){
-                $data = [];
-                foreach(explode(',',$this->rpv('invoice_ids')) as $v){
-                    $ar = $this->getAll('invoice',' and id ='.$v);
-                    $des = '';
-                    foreach($this->getFull('invoice_details',' and invoice_id ='.$v) as $d){
-                        $des .= !empty($d['des'])?$d['des'].', ':$this->getonecol('name_bn','product','id',$d['product_id']).'-'.$d['qty'].', ';
-                    }
-                    $des = trim($des,', ');
-                    $paid = $this->getdata('select sum(credit) as t from ledgers where type="collection" and invoice_id ='.$ar['id'])[0]['t'];
-                    $cod_amount = $ar['total_amount']-$paid;
-                    $data[] = [
-                        'invoice'           => $ar['voucher_num'],
-                        'recipient_name'    => $ar['name'],
-                        'recipient_phone'   => $ar['number'],
-                        'recipient_address' => $ar['delivery_address'],
-                        'cod_amount'        => $cod_amount,
-                        'item_description'  => $des,
-                        'note'              => $ar['remarks'],
-                    ];
-                }
-                
-                
-                $res = $this->BulkPlaceOrder($data);
-                
-                $this->dd($res);
-                
-                $t = 0;
-                foreach($res['data'] as $v){
-                    if($v['status'] == '200'){
-                        $sql = 'update invoice set 
-                        delivery_status = "in_review",
-                        tracking_code = "'.$v['tracking_code'].'",
-                        consignment_id = "'.$v['consignment_id'].'",
-                        sent_by='.$this->uid().',
-                        status_updated_date="'.$this->cdate('Y-m-d H:i:s').'", 
-                        sent_date="'.$this->cdate('Y-m-d H:i:s').'" 
-                        where voucher_num = "'.$v['invoice'].'" and status = "confirmed" and delivery_status = "not_sent"';
-                        // echo $sql;
-                        if($this->edit($sql)){
-                            $t++;
-                        }
-                        
-                    }
-                }
-                
-                if($this->rpv('stype') == 'mn'){
-                    $_SESSION['msg'] = $t.' Order Sent to SteadFast Successfully';
-                    $this->redirect($this->refpg());
-                }else{
-                    echo $msg;
-                }
-            }
-            
-            
-        }
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
         
         
     }
     
-    
-    public function delelte_invoice(){
-        if (isset($_GET['del_id'])) {
-            if ($this->delete('delete from invoice where id ='.$_GET['del_id'])) {
-                $this->delete('delete from ledgers where invoice_id > 0 and invoice_id ='.$_GET['del_id']);
-                $_SESSION['msg'] = 'Deleted successfull';
-            }else{
-                $_SESSION['msg'] = 'Deleted fail';
-            }
-            $this->redirect($this->refpg());
-        }
-    }
+
 
 
     public function journal()
