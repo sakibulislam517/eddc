@@ -40,9 +40,8 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                         <tr>
                             <th>SL</th>
                             <th>Name</th>
+                            <th>Unit</th>
                             <th>Opening</th>
-                            <th>Purchase</th>
-                            <th>Sales</th>
                             <th>In</th>
                             <th>Out</th>
                             <th>C.Stock</th>
@@ -65,8 +64,6 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                     foreach ($stock_list as $index => $stock) {
                     
                         $opening  = $stock['opening'] ?? 0;
-                        $purchase = $stock['purchase'] ?? 0;
-                        $sales    = $stock['sales'] ?? 0;
                         $in_qty   = $stock['in_qty'] ?? 0;
                         $out_qty  = $stock['out_qty'] ?? 0;
                         $close    = $stock['close'] ?? 0;
@@ -75,8 +72,6 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                         $amount = $close * $rate; 
                         // 🔹 TOTAL ADD
                         $tot_opening += $opening;
-                        $tot_purchase += $purchase;
-                        $tot_sales += $sales;
                         $tot_in += $in_qty;
                         $tot_out += $out_qty;
                         $tot_stock += $close;
@@ -86,10 +81,9 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                     ?>
                     <tr>
                         <td class="text-center"><?php echo $sl++; ?></td>
-                        <td class="text-left"><?php echo $pro['name']; ?></td>
+                        <td class="text-left"><a href="<?php echo domain;?>product_ledger&id=<?php echo $index; ?>" target="_blank"><?php echo $pro['name']; ?></a></td>
+                        <td class="text-center"><?php echo $pro['unit']; ?></td>
                         <td class="text-right"><?php echo $db->nf($opening); ?></td>
-                        <td class="text-right"><?php echo $db->nf($purchase); ?></td>
-                        <td class="text-right"><?php echo $db->nf($sales); ?></td>
                         <td class="text-right"><?php echo $db->nf($in_qty); ?></td>
                         <td class="text-right"><?php echo $db->nf($out_qty); ?></td>
                         <td class="text-right"><?php echo $db->nf($close); ?></td>
@@ -102,16 +96,13 @@ $stock_list = $db->get_stock_date(0, $from, $to);
                     <tfoot>
                     <tr>
                         <th></th>
+                        <th>Total</th>
                         <th></th>
-                        <th class="text-right">Total:</th>
                         <th class="text-right"><?php echo $db->nf($tot_opening); ?></th>
-                        <th class="text-right"><?php echo $db->nf($tot_purchase); ?></th>
-                        <th class="text-right"><?php echo $db->nf($tot_sales); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_in); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_out); ?></th>
                         <th class="text-right"><?php echo $db->nf($tot_stock); ?></th>
                         <th></th>
-                        
                         <th class="text-right"><?php echo $db->nf($tot_amount); ?></th>
                     </tr>
                     </tfoot>

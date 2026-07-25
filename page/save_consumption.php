@@ -1,8 +1,8 @@
 <?php
 $title = "Consumption ";
-
-$id = $db->getm('id');
-$ar = $db->getAll('invoice',' and id ='.$db->getm('id'));
+$id = 0;
+$lc_id = $db->getm('id');
+$ar = $db->getAll('invoice',' and id ='.$lc_id);
 
 
 ?>
@@ -14,7 +14,7 @@ $ar = $db->getAll('invoice',' and id ='.$db->getm('id'));
 <link rel="stylesheet" type="text/css" href="<?php echo domain;?>css/un_style.css">
 <form method="post" action="<?php echo domain;?>data.php?t=save_invoice">
     <?php echo $db->token();?>
-    <input type="hidden" name="lc_id" value="<?php echo $id;?>">
+    <input type="hidden" name="lc_id" value="<?php echo $lc_id;?>">
 <div class="row">
     <div class="col-md-12">
         <div class="d-item-wrapper invoice">
@@ -39,6 +39,9 @@ $ar = $db->getAll('invoice',' and id ='.$db->getm('id'));
         echo $db->input([
             'name'=>'date','col'=>'2','title'=>'Date','type'=>'date','value'=>$db->cdate()
         ]);
+        echo $db->input([
+            'name'=>'remarks','col'=>'6','title'=>'Remarks','type'=>'text','value'=>''
+        ]);
     
         
         
@@ -53,7 +56,10 @@ $ar = $db->getAll('invoice',' and id ='.$db->getm('id'));
                     <th>SL</th>
                     <th>Product Name</th>
                     <th>Unit</th>
-                    <th style="width:100px">Qty</th>
+                    <th style="width:100px" class="no-wrap">LC Qty</th>
+                    <th style="width:100px" class="no-wrap">Consumpted Qty</th>
+                    <th style="width:100px" class="no-wrap">Balance Qty</th>
+                    <th style="width:100px" class="no-wrap">Consumption Qty</th>
                     <th style="width:120px">Rate</th>
                     <th style="width:120px">Amount</th>
                     <th style="width:60px;">Action</th>
@@ -61,19 +67,28 @@ $ar = $db->getAll('invoice',' and id ='.$db->getm('id'));
             </thead>
             <tbody class="invoice_row auto_sl_parent">
 <?php
-foreach($db->getdata('select * from invoice_details where invoice_id = '.$id) as $key => $v){
+foreach($db->getdata('select * from invoice_details where invoice_id = '.$lc_id) as $key => $v){
     $pro = $db->getAll('product',' and id ='.$v['product_id']);
+    $lc_qty = $v['qty'];
+    $sold = $db->getdata('select sum(qty) as sold from invoice_details where product_id = '.$v['product_id'].' and lc_id = '.$lc_id)[0]['sold'] ?? 0;
+    $balance_qty = $lc_qty - $sold;
+    if($balance_qty > 0){
+
     echo '<tr class="pro-2">
             <td class="auto_sl text-center"></td>
             <td style="padding:0px 5px!important">
             <input type="hidden" name="product_id[]" value="'.$v['product_id'].'">
             '.$pro['name'].'</td>
-            <td class="unit text-center">'.$pro['unit'].'</td>
-            <td><input type="text" class="text-center form-control form-control-sm qty" name="qty[]" onkeyup="calculation()" style="padding-left:10px;padding-right:10px;" placeholder="0.00" value="'.$v['qty'].'"></td>
-            <td class="text-center"><input type="text" class="form-control text-right form-control-sm price" name="price[]" onkeyup="calculation()" style="padding-left:10px;padding-right:10px;" placeholder="0.00" value="'.$v['price'].'"></td>
-            <td class="text-right amount" style="padding-right:8px!important">'.($v['amount']).'</td>
+            <td class="text-center">'.$pro['unit'].'</td>
+            <td class="text-center">'.$lc_qty.'</td>
+            <td class="text-center">'.$sold.'</td>
+            <td class="text-center">'.$balance_qty.'</td>
+            <td><input type="text" class="text-center form-control form-control-sm qty" name="qty[]" autocomplete="off" onkeyup="calculation()" style="padding-left:10px;padding-right:10px;" placeholder="0.00" value="" data-max="'.$balance_qty.'"></td>
+            <td class="text-center"><input type="text" class="form-control text-right form-control-sm price" autocomplete="off" name="price[]" onkeyup="calculation()" style="padding-left:10px;padding-right:10px;" placeholder="0.00" value=""></td>
+            <td class="text-right amount" style="padding-right:8px!important"></td>
             <td class="text-center remove-row"><i class="fa fa-trash"></i></td>
         </tr>';
+    }
 }
 ?>
 
@@ -85,6 +100,9 @@ foreach($db->getdata('select * from invoice_details where invoice_id = '.$id) as
                         <th></th>
                         <th></th>
                         <th></th>
+                        <th></th>
+                        <th></th>
+                        <th>Total</th>
                         <th class="total_qty"></th>
                         <th></th>
                         <th class="text-right total_amount"></th>
@@ -97,7 +115,7 @@ foreach($db->getdata('select * from invoice_details where invoice_id = '.$id) as
         </div>
         
     
-        <div class="col-md-12 text-right">
+        <div class="col-md-12 text-right mt-2">
             <button class="btn btn-success submit_btn" name="save" value="<?php echo $id;?>" type="submit" style="width:150px;" onclick="return check_confirm()">Save</button>
         </div>
     </div>
@@ -173,12 +191,19 @@ foreach($db->getdata('select * from invoice_details where invoice_id = '.$id) as
         total = total_qty = 0;
         $('.invoice_row tr').each(function() {
             row = $(this);
+            max = Number(row.find('.qty').attr('data-max'))
             qty = Number(row.find('.qty').val())
+            if(qty > max){
+                row.find('.qty').val(max)
+                qty = max;
+                window.notyf['error'](capitalizeFirstLetterOfEachWord('Consumption qty can not be greater than balance qty'));
+            }
             price = Number(row.find('.price').val())
             amount = price * qty
             row.find('.amount').text(amount.toFixed(2))
             total += amount;
             total_qty += qty;
+
         })
         $('.total_amount').text(total.toFixed(2))
         $('.total_qty').text(total_qty.toFixed(2))
@@ -267,9 +292,7 @@ $(document).ready(function() {
     // Initialize for first row
     search_data($('tbody tr').first());
     $('.ledger_name_id').change()
-    <?php if(!$id > 0){?>
-    product_row();
-    <?php }?>
+ 
 });
 $(document).on('keydown', '.invoice_row input', function(e) {
     if (e.key === 'Enter') {

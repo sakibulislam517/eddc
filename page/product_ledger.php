@@ -41,7 +41,7 @@ foreach ($db->getFull('product',' and id ='.$id) as $key => $v) {
             <table class="table table-bordered">
               <tr style="background:#00d0ce12">
                 <th colspan="15"><?php echo $db->head(
-                '<p class="hd_title" style="margin-bottom:3px;font-weight:bold;"><span class="page_title">'.$v['name_bn'].'</span><br><span class="show_ledger_period">'.$db->setdate($from).' to '.$db->setdate($to).'</span></p>','sm');?></th>
+                '<p class="hd_title" style="margin-bottom:3px;font-weight:bold;"><span class="page_title">'.$v['name'].'</span><br><span class="show_ledger_period">'.$db->setdate($from).' to '.$db->setdate($to).'</span></p>','sm');?></th>
               </tr>
               <tr style="background:#37d00012;">
                 <th style="width:55px" rowspan="2">SL</th>

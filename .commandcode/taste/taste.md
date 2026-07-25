@@ -1,0 +1,5 @@
+- Prefers professional, modern, visually-polished UI designs — card-based layouts with subtle shadows, proper spacing, hover effects, gradient accent elements, SVG icons, and clean visual hierarchy. Confidence: 0.8
+- Prefers KPI/metric cards placed inside the dashboard tab panel rather than as standalone summary cards above the tab navigation. Confidence: 0.7
+- Prefers design consistency across pages — new pages should be visually based on an existing reference page (e.g., dashboard "based on page/ledger.php") so the UI stays cohesive. Confidence: 0.8
+- Prefers dashboards to be comprehensively informative — covering KPIs, trends/charts, profit/loss summaries, receivables/payables, cash balance, recent transactions, top products, and investor overview in a single page. Confidence: 0.8
+- Prefers reports and dashboards to reflect the project's actual business workflow and transaction types (e.g., LC → Consumption → Sales) rather than generic assumptions — expects thorough research of existing save/process files to understand the real data model before building summaries. Confidence: 0.8

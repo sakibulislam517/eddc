@@ -460,9 +460,9 @@ public function domain()
 {
     return domain;
 }
-public function setdate($date)
+public function setdate($date,$format='d M, Y')
 {
-    return !empty($date)&&$date!='0000-00-00'?date('d M, Y', strtotime($date)):'';
+    return !empty($date)&&$date!='0000-00-00'?date($format, strtotime($date)):'';
 }
 public function settime($date)
 {
@@ -1645,6 +1645,38 @@ public function nf_em($v,$precc=2)
 		$l = 'ledger&id='.$id;
 		return '<a href="'.domain.$l.'" target="'.$target.'">'.$name.'</a>';
 	}
+
+	
+public function do_journal($data,$date='',$lc_id=0,$consumption_invoice_id=0,$remarks='')
+{
+    $cus_id = @$this->getdata('select max(cus_id) as m from ledgers where type = "journal"')[0]['m']+1;
+    $voucher_num = $this->get_voucher_num($cus_id,'journal');
+    $date = !empty($date)?$date:$date.' '.$this->cdate('Y-m-d H:i:s');
+    $def_ar = [
+        'consumption_invoice_id'=>$consumption_invoice_id,
+        'lc_id'=>$lc_id,
+        'remarks'=>$remarks,
+        'voucher_num'=>$voucher_num,
+        'cus_id'=>$cus_id,
+        'type'=>'journal',
+        'date'=>date('Y-m-d',strtotime($date)),
+        'created_by'=>$this->uid(),
+        'created_date'=>$date,
+        'created_time'=>$this->cdate('Y-m-d H:i:s'),
+    ];
+
+    $ok = 0;
+    foreach($data as $v){
+        $ar = array_merge([$v['type']=>$v['amount'],'ledger_name_id'=>$v['ledger_name_id']],$def_ar);
+        if($this->adddata('ledgers',$ar)){
+            $ok++;
+        }
+    }
+    if($ok){
+        return $voucher_num;
+    }
+
+}
     
 
 }

@@ -1492,45 +1492,6 @@ if(isset($_GET['show_ledger'])){
 }
 
 
-if (isset($_GET['create_event'])) {
-    if ($_GET['create_event'] > 0) {
-        $ar = @$db->getFull('calendar_events', ' and id=' . $_GET['create_event'])[0];
-    }
-    echo $db->start_modal('Academic Calendar', '500px');
-    echo '<div class="row">
-    <input type="hidden" name="branch_id" value="'.$db->rpv('branch_id').'">
-    ';
-    echo $db->input(['name' => 'title','attr'=>'required', 'col' => 9, 'title' => 'Event Title', 'value' => @$ar['title']]);
-    echo $db->input(['name' => 'color_code', 'col' => 3, 'title' => 'Color', 'value' => @$ar['color_code'],'type'=>'color']);
-    echo $db->input([
-        'name' => 'event_type','attr'=>'required', 'type' => 'select', 'col' => 6, 'title' => 'Type', 'value' => @$ar['event_type'],'select_value_type'=>'key_value',
-        'select_ar' => [
-            'holiday'       => 'Holiday',
-            'exam'          => 'Exam',
-            'event'         => 'General Event',
-            'weekly_holiday'=> 'Weekly Holiday'
-        ]
-    ]);
-    echo $db->input(['name' => 'result_publish','attr'=>'', 'type' => 'date', 'col' => 6, 'title' => 'Result Publish Date', 'value' => @$ar['result_publish']]);
-    echo $db->input(['name' => 'start_date','attr'=>'required', 'type' => 'date', 'col' => 4, 'title' => 'Start Date', 'value' => @$ar['start_date']]);
-    echo $db->input(['name' => 'end_date','attr'=>'required', 'type' => 'date', 'col' => 4, 'title' => 'End Date', 'value' => @$ar['end_date']]);
-    echo $db->input(['name' => 'year','attr'=>'required', 'type' => 'number', 'col' => 4, 'title' => 'Year', 'value' => !empty(@$ar['year'])?@$ar['year']:date('Y')]);
-    echo '</div>';
-    echo $db->modal_footer(@$ar['id']) . '</form>';?>
-    <script type="text/javascript">
-        $(document).on('change','#event_type',function() {
-            if ($(this).val() == 'exam') {
-                $('#result_publish').prop('disabled',false)
-            }else{
-                $('#result_publish').prop('disabled',true)
-            }
-        })
-
-        $('#event_type').change()
-    </script>
-    <?php 
-}
-
 
 
 if (isset($_GET['delete_image'])) {
@@ -1549,303 +1510,6 @@ if (isset($_GET['delete_image'])) {
 
 
 
-
-
-
-if (isset($_GET['send_sms'])) {
-    $ar = @$db->getFull('students',' and id ='.$_GET['st_id'])[0];
-    $number = $ar['sms_contact'];
-    if(empty($number)){
-        $number = $ar['father_mobile'];
-    }elseif(empty($number)){
-        $number = $ar['mother_mobile'];
-    }elseif(empty($number)){
-        $number = $ar['guardian_contact'];
-    }
-    
-    echo $db->start_modal('Send SMS/Notification','650px','<form method="post" action="'.domain.'data.php?t=single_sms">');
-    echo '
-    <style>
-    .hover-box {
-      transition: all 0.3s ease;
-      background-color: #fff;
-    }
-    .hover-box:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 1rem 1.8rem rgba(0,0,0,0.12);
-    }
-    .option-box {
-      min-height: 80px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-    }
-    .option-box.active {
-      border: 2px solid #0d6efd;
-      background-color: #eaf2ff;
-      box-shadow: 0 0 15px rgba(13,110,253,0.2);
-    }
-    .select-radio {
-      accent-color: #0d6efd;
-      width: 16px;
-      height: 16px;
-    }
-    .sms_info_pr label{
-        display:none;
-    }
-    </style>
-   <p class="text-muted text-center mb-3">Select how you want to send your message</p>
-    <div class="row">
-        <input type="hidden" name="st_id" value="'.$ar['id'].'">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-center gap-3 mb-4" style="gap:15px;">
-              <!-- SMS Box -->
-              <label class="option-box text-center p-2 flex-fill border rounded-4 shadow-sm hover-box position-relative" style="border-radius:10px; cursor:pointer;">
-                <input type="radio" name="type" value="sms" class="select-radio sms_type position-absolute show_sms_info" style="top:8px; right:8px;">
-                <i class="fa fa-mobile-alt fa-lg text-primary mb-1"></i>
-                <h6 class="fw-bold fs-6 mb-0">Phone (SMS)</h6>
-              </label>
-            
-              <!-- App Box -->
-              <label class="option-box text-center p-2 flex-fill border rounded-4 shadow-sm hover-box position-relative" style="border-radius:10px; cursor:pointer;" onclick="check_is()">
-                <input type="radio" name="type" value="app" '.(!empty($ar['token'])?'':'disabled').' class="select-radio sms_type position-absolute show_sms_info" style="top:8px; right:8px;">
-                <i class="fa fa-bell fa-lg text-warning mb-1"></i>
-                <h6 class="fw-bold fs-6 mb-0">App Notification</h6>
-              </label>
-            
-            </div>
-        </div>';
- 
-      
-    echo '<div class="col-md-12">
-      <!-- SMS Fields -->
-      <div id="smsFields" class="d-none">
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Mobile Number</label>
-          <input type="text" class="form-control" name="number" placeholder="Enter Mobile Number" value="'.$number.'">
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Message</label>
-          <textarea class="form-control" name="sms_message" rows="4" placeholder="Type your SMS message..."></textarea>
-        </div>
-      </div>
-
-      <!-- App Notification Fields -->
-      <div id="appFields" class="d-none">
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Title</label>
-          <input type="text" class="form-control" name="app_title" placeholder="Enter notification title">
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Description</label>
-          <textarea class="form-control" name="app_description" rows="4" placeholder="Enter notification message..."></textarea>
-        </div>
-      </div>
-    </div>
-    </div>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Close</button>
-    <button type="submit" class="btn btn-success btn-sm" value="" name="send">Send</button>
-  </div></form>';?>
-
-<script>
-function check_is(){
-    <?php if(empty($ar['token'])){?>
-        window.notyf['error'](capitalizeFirstLetterOfEachWord("এখনও মোবাইল অ্যাপ ইনস্টল করেনি"));
-    <?php }?>
-}
-$(document).ready(function() {
-  $(".option-box").on("click", function() {
-    let radio = $(this).find("input[type=radio]");
-    if (radio.is(":disabled")) return; // ⛔ stop if disabled
-
-    $(".option-box").removeClass("active");
-    $(this).addClass("active");
-    radio.prop("checked", true);
-
-    let type = radio.val();
-    $("#smsFields, #appFields").addClass("d-none");
-
-    if (type === "sms") {
-      $("#smsFields").removeClass("d-none");
-    } else if (type === "app") {
-      $("#appFields").removeClass("d-none");
-    }
-  });
-});
-
-</script>
-
-  <?php
-
-  
-}
-
-
-
-if(isset($_GET['show_sms_balance'])){
-    echo 'Balance : '.$db->sms_balance().' BDT';
-}
-
-if(isset($_GET['sent_sms'])){
-    echo $db->start_modal('Send SMS/Notification','650px');
-    echo '
-    <style>
-    .hover-box {
-      transition: all 0.3s ease;
-      background-color: #fff;
-    }
-    .hover-box:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 1rem 1.8rem rgba(0,0,0,0.12);
-    }
-    .option-box {
-      min-height: 80px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-    }
-    .option-box.active {
-      border: 2px solid #0d6efd;
-      background-color: #eaf2ff;
-      box-shadow: 0 0 15px rgba(13,110,253,0.2);
-    }
-    .select-radio {
-      accent-color: #0d6efd;
-      width: 16px;
-      height: 16px;
-    }
-    .sms_info_pr label{
-        display:none;
-    }
-    </style>
-   <p class="text-muted text-center mb-3">Select how you want to send your message</p>
-    <div class="row">'.$db->token().'
-        <div class="col-md-12">
-            <div class="d-flex justify-content-center gap-3 mb-4" style="gap:15px;">
-              <!-- SMS Box -->
-              <label class="option-box text-center p-2 flex-fill border rounded-4 shadow-sm hover-box position-relative" style="border-radius:10px; cursor:pointer;">
-                <input type="radio" name="type" value="sms" class="select-radio sms_type position-absolute show_sms_info" style="top:8px; right:8px;">
-                <i class="fa fa-mobile-alt fa-lg text-primary mb-1"></i>
-                <h6 class="fw-bold fs-6 mb-0">Phone (SMS)</h6>
-              </label>
-            
-              <!-- App Box -->
-              <label class="option-box text-center p-2 flex-fill border rounded-4 shadow-sm hover-box position-relative" style="border-radius:10px; cursor:pointer;">
-                <input type="radio" name="type" value="app" class="select-radio sms_type position-absolute show_sms_info" style="top:8px; right:8px;">
-                <i class="fa fa-bell fa-lg text-warning mb-1"></i>
-                <h6 class="fw-bold fs-6 mb-0">App Notification</h6>
-              </label>
-            
-            </div>
-        </div>';
-        
-        echo $db->input([
-            'name'=>'branch_id','blank'=>'','attr'=>'required data-show_class=".class_id"','col'=>4,'title'=>'Branch','type'=>'select','select_ar'=>$db->branch_list(),'class'=>'cr_branch_id show_sms_info'
-          ]);
-        echo $db->input([
-            'name'=>'class_id','class'=>'class_id show_sms_info','attr'=>'required data-show_class=".sms_section_id"','blank'=>'',
-            'col'=>4,'title'=>'Class','type'=>'select','select_ar'=>[]
-        ]);
-        
-        echo $db->input([
-            'name'=>'section_id','class'=>'section_id show_sms_info sms_section_id','attr'=>'','blank'=>'','col'=>4,'title'=>'Section','type'=>'select','select_ar'=>[]
-        ]);
-        echo $db->input([
-            'class'=>'sms_info','attr'=>'readonly','blank'=>'','col'=>12,'title'=>'Info','parent_class'=>'sms_info_pr'
-        ]);
-      
-    echo '<div class="col-md-12">
-      <!-- SMS Fields -->
-      <div id="smsFields" class="d-none">
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Message</label>
-          <textarea class="form-control" name="sms_message" rows="4" placeholder="Type your SMS message..."></textarea>
-        </div>
-      </div>
-
-      <!-- App Notification Fields -->
-      <div id="appFields" class="d-none">
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Title</label>
-          <input type="text" class="form-control" name="app_title" placeholder="Enter notification title">
-        </div>
-        <div class="mb-3">
-          <label class="form-label fw-semibold">Description</label>
-          <textarea class="form-control" name="app_description" rows="4" placeholder="Enter notification message..."></textarea>
-        </div>
-      </div>
-    </div>
-    </div>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal">Close</button>
-    <button type="submit" class="btn btn-success btn-sm" value="" name="send">Send</button>
-  </div></form>';?>
-
-<script>
-$(document).on('change','.show_sms_info',function(){
-    calculate_st()
-})
-function calculate_st(){
-    sms_type = $('.sms_type:checked').val()
-    branch_id = $('.cr_branch_id').val()
-    class_id = $('.class_id').val()
-    section_id = $('.sms_section_id').val()
-    ar = {
-        sms_type:sms_type,
-        branch_id:branch_id,
-        class_id:class_id,
-        section_id:section_id,
-    };
-    $.post('<?php echo domain;?>control.php?show_sms_info=1',ar,function(data){
-        $('.sms_info').val(data)
-    })
-}
-
-
-
-$(document).ready(function() {
-  $(".option-box").on("click", function() {
-    $(".option-box").removeClass("active");
-    $(this).addClass("active");
-    $(this).find("input[type=radio]").prop("checked", true);
-
-    let type = $(this).find("input[type=radio]").val();
-    $("#smsFields, #appFields").addClass("d-none");
-
-    if (type === "sms") {
-      $("#smsFields").removeClass("d-none");
-    } else if (type === "app") {
-      $("#appFields").removeClass("d-none");
-    }
-  });
-});
-$('.cr_branch_id').change()
-</script>
-
-  <?php
-}
-
-if(isset($_GET['show_sms_info'])){
-    $sql = "select count(id) as t from students where status = 1";
-    if($db->rpv('branch_id') > 0){
-        $sql .= " and branch_id =".$db->rpv('branch_id');
-    }
-    if($db->rpv('class_id') > 0){
-        $sql .= " and class_id =".$db->rpv('class_id');
-    }
-    if($db->rpv('section_id') > 0){
-        $sql .= " and section_id =".$db->rpv('section_id');
-    }
-    if($db->rpv('sms_type') == 'app'){
-        $sql .= " and token != '' and token is not null";
-    }
-    echo 'Total Students'.($db->rpv('sms_type') == 'app'?' (App Installed)':'').' : '.$db->getdata($sql)[0]['t'];
-}
 
 
 if(isset($_GET['single_permission'])){
@@ -2352,7 +2016,7 @@ if(isset($_GET['show_product_ledger'])){
         // Update Quantity
         $b_qty += ($in_qty - $out_qty);
 
-        if ($v['type'] == 'purchase') {
+        if ($v['type'] == 'lc') {
             // If it's a purchase, recalculate the weighted average rate
             if (($b_qty > 0) && ($b_amount + $in_amount) > 0) {
                 $b_amount += $in_amount;
@@ -2381,7 +2045,7 @@ if(isset($_GET['show_product_ledger'])){
         $tout_qty += $out_qty;
         $tout_amount += $display_out_amount;
         $view = '';
-        if($v['type'] == 'sales' || $v['type'] == 'purchase'){
+        if($v['type'] == 'consumption' || $v['type'] == 'lc'){
            $view = 'onclick="show_modal_ajax(\'view_invoice='.$v['invoice_id'].'\')"'; 
         }elseif($v['type'] == 'req'){
            $view = 'onclick="show_modal_ajax(\'view_req='.$v['invoice_id'].'\')"'; 
@@ -2390,7 +2054,7 @@ if(isset($_GET['show_product_ledger'])){
         
         echo '<tr>
             <td style="text-align:center;">'.($key+1).'</td>
-            <td style="text-align:center;" class="no-wrap">'.$db->setdate($v['date']).'</td>
+            <td style="text-align:center;" class="no-wrap">'.$db->setdate($v['date'],'d M, Y g:i a').'</td>
             <td style="text-align:center;color:darkcyan;cursor:pointer;white-space:nowrap" class="no-wrap" '.$view.'>'.$v['voucher_num'].'</td>
             <td style="text-align:left;">'.$ledger.'</td>
             <td style="text-align:center;">'.ucwords(str_replace('req','requisition',$v['type'])).'</td>

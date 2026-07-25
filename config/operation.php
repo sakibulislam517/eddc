@@ -597,6 +597,9 @@ trait operation {
                 $this->unset_ses('token'); 
                 $id = $post['save'];
                 $lc_id = $post['lc_id'];
+                $lc_ar = $this->getAll('invoice',' and id ='.$lc_id);
+                $investor_data = json_decode($lc_ar['investor_details'],true);
+                $remarks = $post['remarks'];
                 $date = $this->rpv('date').' '.$this->cdate(' H:i:s');
                 $created_by = $this->uid();
 
@@ -613,14 +616,18 @@ trait operation {
                     $sub_total += (float)$qty*(float)$price;
                     $total_qty += (float)$qty;
                 }
+                if($total_qty <= 0){
+                    $_SESSION['msg'] = 'Failed! Total Quantity must be greater than 0';
+                    $this->redirect($this->refpg());
+                }
 
-                $grand_total = $sub_total;
                 $invoice_ar = [];
-                $invoice_ar['total_amount'] = $grand_total;
+                $invoice_ar['total_amount'] = $sub_total;
                 $invoice_ar['total_qty'] = $total_qty;
                 $invoice_ar['type'] = $type;
                 $invoice_ar['created_by'] = $created_by;
                 $invoice_ar['date'] = $date;
+                $invoice_ar['remarks'] = $remarks;
 
                 if ($id > 0) {
                    $submit = $this->qedit('invoice',$invoice_ar,'id',$id);
@@ -636,20 +643,25 @@ trait operation {
                 if ($last_id > 0 && $submit) {
                     if ($id > 0) {
                         $this->delete('delete from invoice_details where invoice_id ='.$id);
+                        $this->delete('delete from lc_stock where invoice_id ='.$id);
                     }
-
-                    $cost_amount = 0;
+                    $investor_profit = [];
+                    $cost_amount = $total_amount = $total_profit = 0;
                     foreach ($post['product_id'] as $key => $v) {
-                        $return_id = isset($post['invoice_return_id'][$key])?$post['invoice_return_id'][$key]:0;
-                        $qty = round($post['qty'][$key],2);         
+                        $qty = round((float)$post['qty'][$key],2);
+                        if($qty <= 0){
+                            continue;
+                        }
                         $credit_qty = $qty;
                         
                         $price = (float)$post['price'][$key];
                         $qty = (float)$post['qty'][$key];
-                        $cost_price = (float)$this->getdata('select price from invoice_details where product_id ='.$v.' and lc_id ='.$lc_id)[0]['price'];                            
+                        $amount = $price * $qty;
+                        $cost_price = (float)$this->getdata('select price from invoice_details where type="lc" and product_id ='.$v.' and invoice_id ='.$lc_id)[0]['price'] ?? 0;                            
                         
 
                         $cost_amount += $cost_price;
+                        $total_amount += $amount;
                         $sub_ar = [
                             'lc_id'=>$lc_id,
                             'invoice_id'=>$last_id,
@@ -658,20 +670,65 @@ trait operation {
                             'credit_qty'=>$credit_qty,
                             'price'=>round($price,2),
                             'cost_price'=>round($cost_price,2),
-                            'amount'=>round($price*$qty,2),
+                            'amount'=>round($amount,2),
                             'status'=>1,
                             'type'=>$type,
                             'date'=>$date,
                             'updated_date'=>$this->cdate('Y-m-d H:i:s'),
                             'created_by'=>$this->uid(),
                         ];
-                        $this->adddata('invoice_details',$sub_ar);
+                        if($this->adddata('invoice_details',$sub_ar)){
+                            foreach($investor_data as $inv) {
+                                $investor_id = $inv['investor_id'];
+                                $percent = $inv['percent'];
+                                $inv_qty = ($qty * $percent) / 100;
+                                $amount = $inv_qty*$price;
+                                $cost_amount = $inv_qty*$cost_price;
+                                $profit = $amount - $cost_amount;
+                                $total_profit += $profit;
+                                $investor_profit[$investor_id] += $profit;
+                                $iar = [
+                                    'invoice_id'=>$last_id,
+                                    'lc_id'=>$lc_id,
+                                    'product_id'=>$v,
+                                    'investor_id'=>$investor_id,
+                                    'percent'=>round($percent,5),
+                                    'credit'=>round($inv_qty,4),
+                                    'rate'=>round($price,4),
+                                    'amount'=>round($amount,4),
+                                    'date'=>$date,
+                                    'created_by'=>$this->uid(),
+                                    'type'=>'consumption',
+                                ];
+                                $this->adddata('lc_stock',$iar);
+                            }
+                        }
+
+
+
                     }
-                    $this->qedit('invoice',['cost_amount'=>$cost_amount],'id',$last_id);
+                     $journal_ar = [];
+                        $journal_ar[] = [
+                            'ledger_name_id'=>9,
+                            'amount'=>$total_profit,
+                            'type'=>'debit',
+                        ];
+                        foreach($investor_profit as $investor_id=>$profit) {
+                            if($profit > 0) {
+                                $journal_ar[] = [
+                                    'ledger_name_id'=>$investor_id,
+                                    'amount'=>$profit,
+                                    'type'=>'credit',
+                                ];
+                            }
+                        }
+                        $remarks = 'Profit Distribution for Consumption Voucher <span class="link" onclick="show_modal_ajax(\'view_invoice='.$last_id.'\')">#'.$voucher_num.'</span> and LC <span class="link" onclick="show_modal_ajax(\'view_invoice='.$lc_id.'\')">#'.$lc_ar['voucher_num'].'</span>';
+                        $this->do_journal($journal_ar,'',$lc_id,$last_id,$remarks);
+                    $this->qedit('invoice',['cost_amount'=>$cost_amount,'total_amount'=>$total_amount],'id',$last_id);
                 }
                 $_SESSION['show_modal'] = 'view_invoice='.$last_id;
                 $_SESSION['msg'] = 'Invoice Saved Successfully';
-                $this->redirect(domain.($type=='sales'?'save_sales':'save_purchase'));
+                $this->redirect(domain.'consumption_list');
                 
             }
         }
@@ -716,9 +773,11 @@ trait operation {
                 $investor = [];
                 if(!empty($post['investor_id'])) {
                     foreach ($post['investor_id'] as $key => $v) {
+                        $percent = ($post['invest_amount'][$key]/$grand_total) * 100;
                         $investor[] = [
                             'investor_id'=>$v,
                             'amount'=>$post['invest_amount'][$key],
+                            'percent'=>$percent,
                         ];
                     }
                 }

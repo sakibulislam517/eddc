@@ -1,5 +1,5 @@
 <?php
-$from = $db->getm('from')?$db->getm('from'):$db->cdate('Y-m-d');
+$from = $db->getm('from')?$db->getm('from'):$db->cdate('Y-m-01');
 $to = $db->getm('to')?$db->getm('to'):$db->cdate();
 
 $title = "LC List";

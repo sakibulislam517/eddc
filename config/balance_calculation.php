@@ -21,11 +21,9 @@ trait balance_calculation {
         sum(if(date(date)<'$from',debit_qty,0)) as open_dr,
         sum(if(date(date)<'$from',credit_qty,0)) as open_cr,
 
-        sum(if(date(date) between '$from' and '$to' and type = 'purchase',debit_qty,0)) as purchase,
-        sum(if(date(date) between '$from' and '$to' and type = 'sales',credit_qty,0)) as sales,
 
-        sum(if(date(date) between '$from' and '$to' and type = 'in',debit_qty,0)) as in_qty,
-        sum(if(date(date) between '$from' and '$to' and type = 'out',credit_qty,0)) as out_qty
+        sum(if(date(date) between '$from' and '$to' and type = 'lc',debit_qty,0)) as in_qty,
+        sum(if(date(date) between '$from' and '$to' and type = 'consumption',credit_qty,0)) as out_qty
 
         from invoice_details where status = 1 and product_id > 0";
         if ($productid > 0) {
@@ -36,11 +34,9 @@ trait balance_calculation {
         foreach (@$this->getdata($sql) as $key => $v) {
             $ar[$v['product_id']] = [
             	'opening'=>$v['open_dr']-$v['open_cr'],
-            	'purchase'=>$v['purchase'],
-            	'sales'=>$v['sales'],
             	'in_qty'=>$v['in_qty'],
             	'out_qty'=>$v['out_qty'],
-            	'close'=>$v['open_dr']-$v['open_cr']+$v['purchase']-$v['sales']+$v['in_qty']-$v['out_qty'],
+            	'close'=>$v['open_dr']-$v['open_cr']+$v['in_qty']-$v['out_qty'],
             ];
         }
         return $ar;
@@ -107,6 +103,71 @@ trait balance_calculation {
 	        'sql' => $sql,
 	        // 'pur' => $purchase_amount,
 	        // 'count' => count($trans_ar),
+	    ];
+	}
+
+
+	public function get_lc_product_weighted_rate($investor_id, $productid = '', $to = '', $from = '') 
+	{
+		$from = !empty($from)?$from:'2000-01-01';
+	    $to = empty($to) ? date('Y-m-d') : $to;
+	    
+	    // Query optimization: Select only necessary columns
+	    $sql = 'SELECT a.product_id, a.debit,a.credit, a.rate, a.amount, a.type, a.date 
+	            FROM lc_stock a
+	            WHERE a.product_id = ' . $productid . ' and a.investor_id = ' . $investor_id . ' AND date(a.date) BETWEEN "' . $from . '" AND "' . $to . '"';
+
+	     $sql .= ' ORDER BY a.date';
+	    
+	    // Fetch transactions either from database or provided parameter
+	    $trans_ar = $this->getdata($sql);
+	    
+	    // Initialize variables for calculations
+	    $balance_qty = $balance_amount = $open_rate = 0;
+	    $ar = [];
+	    
+	    foreach ($trans_ar as $v) {
+	        $ar[] = [
+	            'debit' => $v['debit'],
+	            'credit' => $v['credit'],
+	            'price' => $v['rate'],
+	            'amount' => $v['amount'],
+	            'type' => $v['type'],
+	        ];
+	    }
+	    $in = $out = 0;
+	    $brate = ($balance_amount != 0 && $balance_qty != 0) ? ($balance_amount / $balance_qty) : $open_rate;
+	    foreach ($ar as $v) {
+	        $t = $v['type'];
+	        $balance_qty += $v['debit'] - $v['credit'];
+
+	        // Adjust balance_amount and calculate weighted rate for supplier, increase, etc.
+	        if ($t == 'lc') {
+				$in += $v['debit'];
+	            if ($balance_amount > 0) {
+	                $balance_amount += $v['amount'];
+	                $rate = ($balance_amount != 0 && $balance_qty != 0) ? ($balance_amount / $balance_qty) : 0;
+	                if ($rate > 0) {
+	                    $brate = $rate;
+	                }
+	            } else {
+	                $brate = $v['price'];
+	                $balance_amount = $balance_qty * $brate;
+	            }
+	        } else {
+				$out += $v['credit'];
+	            $balance_amount = $balance_qty * $brate;
+	        }
+	    }
+
+	    // Return the final results
+	    return [
+			'in' => $in,
+			'out' => $out,
+	        'qty' => $balance_qty,
+	        'amount' => $balance_amount,
+	        'rate' => $brate,
+	        'sql' => $sql,
 	    ];
 	}
 	public function get_method_balance($method_id,$from='',$to=''){
